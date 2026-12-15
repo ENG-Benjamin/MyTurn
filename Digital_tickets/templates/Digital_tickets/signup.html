@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="auth-wrap"><div class="auth-card"><a class="logo" href="index.html">MY<span>TURN</span></a><h1>Create your account</h1><p>Register as a customer to use the ticketing prototype.</p><form id="signupForm"><div class="field"><label>Full name</label><input class="form-control" id="name" required placeholder="Your full name"></div><div class="field"><label>Phone number</label><input class="form-control" id="phone" required placeholder="07XXXXXXXX"></div><div class="field"><label>Email address</label><input class="form-control" id="email" type="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input class="form-control" id="password" type="password" minlength="4" required placeholder="Create a password"></div><button class="btn" style="width:100%">Create Account</button></form><p style="margin-top:18px">Already registered? <a href="login.html" style="color:var(--red)">Login</a></p><div class="notice">This demo stores basic profile details in your browser only. It does not create a secure account.</div></div></div>
+<script>document.getElementById('signupForm').addEventListener('submit',e=> {
+    e.preventDefault();const u= {
+        name:document.getElementById('name').value,contact:document.getElementById('phone').value,email:document.getElementById('email').value
+    }
+    ;localStorage.setItem('myTurnUser',JSON.stringify(u));location.href='dashboard.html'
+}
+);
+</script></body></html>

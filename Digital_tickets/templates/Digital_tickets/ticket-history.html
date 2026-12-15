@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticket History | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Ticket History</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
+<div class="page-heading"><div><h1>Ticket History</h1><p>Review tickets created in this browser.</p></div><button class="btn btn-outline" id="clearHistory">Clear History</button></div>
+<div id="historyTable"></div>
+</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>function renderHistory() {
+    const items=read('myTurnTicketHistory',[]);
+    const box=document.getElementById('historyTable');
+    if(!items.length) {
+        box.innerHTML='<div class="empty">No ticket history yet. Your created tickets will appear here.</div>';
+        return
+    }
+    box.innerHTML='<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Service</th><th>Centre</th><th>Date</th><th>Status</th></tr></thead><tbody>'+items.map(t=>`<tr><td><strong>${t.ticketNumber}</strong></td><td>${t.service}</td><td>${t.centre}</td><td>${t.date}</td><td><span class="status ${t.status==='Completed'?'completed':'waiting'}">${t.status}</span></td></tr>`).join('')+'</tbody></table></div>'
+}
+document.getElementById('clearHistory').onclick=()=> {
+    if(confirm('Clear all saved ticket history?')) {
+        save('myTurnTicketHistory',[]);
+        renderHistory()
+    }
+}
+;
+renderHistory();
+</script></body></html>

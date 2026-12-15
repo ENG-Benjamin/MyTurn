@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get a Ticket | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Get a Ticket</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
+<div class="page-heading"><div><h1>Get a Digital Ticket</h1><p>Choose a centre and service to join the sample queue.</p></div></div>
+<div class="step-row"><span class="step active" id="step1">1. Centre</span><span class="step" id="step2">2. Service</span><span class="step" id="step3">3. Confirm</span></div>
+<div class="panel" id="ticketForm">
+<div id="centreStep"><h3>Choose a service centre</h3><p class="muted" style="font-size:13px;margin:5px 0 15px">Select where you want to receive service.</p><div id="centreChoices" class="grid-2"></div><div class="actions"><button class="btn" id="toService" disabled>Continue</button></div></div>
+<div id="serviceStep" class="hidden"><h3>Select the service you need</h3><div id="serviceChoices" class="grid-2" style="margin-top:16px"></div><div class="actions"><button class="btn btn-light" id="backCentre">Back</button><button class="btn" id="toConfirm" disabled>Continue</button></div></div>
+<div id="confirmStep" class="hidden"><h3>Confirm your ticket</h3><div id="confirmation" class="notice"></div><div class="actions"><button class="btn btn-light" id="backService">Back</button><button class="btn" id="createTicket">Create Digital Ticket</button></div></div>
+<div id="successStep" class="hidden ticket-paper"><span class="eyebrow">TICKET CREATED</span><div class="ticket-number" id="newTicketNo"></div><h3 id="newTicketService"></h3><p class="muted" id="newTicketCentre"></p><div class="ticket-grid"><div><small>People waiting</small><strong id="newTicketAhead"></strong></div><div><small>Estimated wait</small><strong id="newTicketWait"></strong></div></div><a class="btn" href="digital-ticket.html">View Digital Ticket</a></div>
+</div>
+<div class="notice">Queue values are illustrative. This prototype does not connect to a live queue.</div>
+</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>let chosenCentre=null,
+chosenService=null;
+const storedCentre=read('selectedServiceCentre',null);
+const centreChoices=document.getElementById('centreChoices');
+CENTRES.forEach(c=> {
+    const selected=storedCentre&&storedCentre.id===c.id;const card=document.createElement('label');card.className='centre-card';card.style.cursor=c.status==='busy'?'not-allowed':'pointer';card.innerHTML=`<input type="radio" name="centreChoice" value="${c.id}" ${selected?'checked':''} ${c.status==='busy'?'disabled':''}> <strong>${c.name}</strong><p class="centre-meta">${c.area}</p><p class="centre-meta">${c.peopleWaiting} waiting · ${c.waitingTime} min</p>`;centreChoices.appendChild(card);
+}
+);
+function selectedCentre() {
+    const r=document.querySelector('input[name="centreChoice"]:checked');
+    return r?CENTRES.find(c=>c.id===Number(r.value)):null
+}
+centreChoices.addEventListener('change',()=> {
+    chosenCentre=selectedCentre();document.getElementById('toService').disabled=!chosenCentre
+}
+);
+document.getElementById('toService').onclick=()=> {
+    chosenCentre=selectedCentre();
+    if(!chosenCentre)return;
+    document.getElementById('centreStep').classList.add('hidden');
+    document.getElementById('serviceStep').classList.remove('hidden');
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step2').classList.add('active')
+}
+;
+const serviceChoices=document.getElementById('serviceChoices');
+SERVICES.forEach(s=> {
+    const label=document.createElement('label');label.className='centre-card';label.style.cursor='pointer';label.innerHTML=`<input type="radio" name="serviceChoice" value="${s}"> ${s}`;serviceChoices.appendChild(label)
+}
+);
+serviceChoices.addEventListener('change',()=> {
+    chosenService=document.querySelector('input[name="serviceChoice"]:checked')?.value||null;document.getElementById('toConfirm').disabled=!chosenService
+}
+);
+document.getElementById('backCentre').onclick=()=> {
+    document.getElementById('serviceStep').classList.add('hidden');
+    document.getElementById('centreStep').classList.remove('hidden');
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step1').classList.add('active')
+}
+;
+document.getElementById('toConfirm').onclick=()=> {
+    chosenService=document.querySelector('input[name="serviceChoice"]:checked')?.value;
+    if(!chosenService)return;
+    document.getElementById('serviceStep').classList.add('hidden');
+    document.getElementById('confirmStep').classList.remove('hidden');
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step3').classList.add('active');
+    document.getElementById('confirmation').innerHTML=`Centre: <strong>${chosenCentre.name}</strong><br>Service: <strong>${chosenService}</strong><br>Estimated wait: <strong>${chosenCentre.waitingTime} minutes</strong><br>People waiting: <strong>${chosenCentre.peopleWaiting}</strong>`
+}
+;
+document.getElementById('backService').onclick=()=> {
+    document.getElementById('confirmStep').classList.add('hidden');
+    document.getElementById('serviceStep').classList.remove('hidden');
+    document.getElementById('step3').classList.remove('active');
+    document.getElementById('step2').classList.add('active')
+}
+;
+document.getElementById('createTicket').onclick=()=> {
+    const previous=read('myTurnTicketHistory',[]);
+    const ticket= {
+        ticketNumber:'A'+Math.floor(100+Math.random()*900),
+        centre:chosenCentre.name,
+        area:chosenCentre.area,
+        service:chosenService,
+        waitingTime:chosenCentre.waitingTime,
+        initialPeopleWaiting:chosenCentre.peopleWaiting,
+        peopleWaiting:chosenCentre.peopleWaiting,
+        status:'Waiting',
+        date:new Date().toLocaleDateString(),
+        createdAt:new Date().toISOString()
+    }
+    ;
+    save('myTurnTicket',ticket);
+    previous.unshift(ticket);
+    save('myTurnTicketHistory',previous);
+    localStorage.removeItem('selectedServiceCentre');
+    addNotification('Ticket successfully created',`${ticket.ticketNumber} for ${ticket.service} at ${ticket.centre}.`);
+    document.getElementById('ticketForm').querySelectorAll(':scope > div').forEach(x=>x.classList.add('hidden'));
+    document.getElementById('successStep').classList.remove('hidden');
+    document.getElementById('newTicketNo').textContent=ticket.ticketNumber;
+    document.getElementById('newTicketService').textContent=ticket.service;
+    document.getElementById('newTicketCentre').textContent=ticket.centre;
+    document.getElementById('newTicketAhead').textContent=ticket.peopleWaiting;
+    document.getElementById('newTicketWait').textContent=ticket.waitingTime+' minutes';
+}
+;
+</script></body></html>

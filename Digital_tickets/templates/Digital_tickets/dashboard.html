@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Dashboard</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
+<div class="page-heading"><div><h1 id="welcome">Good day!</h1><p>Here is an overview of your ticket activity.</p></div><a class="btn" href="get-ticket.html">+ Get a Ticket</a></div>
+<div class="grid-3"><div class="stat-card"><div class="icon-box">🎫</div><div><strong id="dashTicket">—</strong><small>Current ticket</small></div></div><div class="stat-card"><div class="icon-box">👥</div><div><strong id="dashAhead">—</strong><small>People ahead</small></div></div><div class="stat-card"><div class="icon-box">⏱️</div><div><strong id="dashWait">—</strong><small>Estimated wait</small></div></div></div>
+<div class="grid-2" style="margin-top:20px"><div class="panel"><h3>Current Ticket</h3><p class="muted" style="font-size:13px;margin:6px 0 18px">Your active queue information.</p><div id="currentTicketBox" class="empty">You do not have an active ticket yet.</div><div class="actions"><a class="btn" href="digital-ticket.html">View Digital Ticket</a><a class="btn btn-outline" href="track-queue.html">Track Queue</a></div></div><div class="panel"><h3>Quick Actions</h3><div class="cards" style="grid-template-columns:1fr 1fr;margin-top:15px"><a class="card" href="get-ticket.html"><div class="icon-box">🎟️</div><h3>Get a Ticket</h3><p>Join a queue.</p></a><a class="card" href="service-centres.html"><div class="icon-box">📍</div><h3>Find Centre</h3><p>Explore centres.</p></a><a class="card" href="ticket-history.html"><div class="icon-box">📋</div><h3>History</h3><p>Past tickets.</p></a><a class="card" href="notifications.html"><div class="icon-box">🔔</div><h3>Notifications</h3><p>Updates.</p></a></div></div></div>
+</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>const user=read('myTurnUser', {
+}
+);
+document.getElementById('welcome').textContent='Welcome, '+(user.name||'Customer')+'!';
+const t=currentTicket();
+if(t) {
+    document.getElementById('dashTicket').textContent=t.ticketNumber;
+    document.getElementById('dashAhead').textContent=t.peopleWaiting;
+    document.getElementById('dashWait').textContent=t.waitingTime+' min';
+    document.getElementById('currentTicketBox').className='';
+    document.getElementById('currentTicketBox').innerHTML='<h2 style="color:var(--red)">'+t.ticketNumber+'</h2><h3>'+t.service+'</h3><p class="muted">'+t.centre+'</p><span class="status waiting">'+t.status+'</span>';
+}
+</script></body></html>

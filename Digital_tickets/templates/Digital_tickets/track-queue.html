@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Queue | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Track Queue</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
+<div class="page-heading"><div><h1>Track Your Queue</h1><p>Follow your current position in the sample queue.</p></div><button class="btn" id="refreshQueue">Refresh Queue</button></div>
+<div id="queueDisplay"></div>
+</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>function renderQueue() {
+    const t=currentTicket(),
+    box=document.getElementById('queueDisplay');
+    if(!t) {
+        box.innerHTML='<div class="empty"><h3>No active ticket</h3><p>Create a ticket to track your queue.</p><a class="btn" style="margin-top:15px" href="get-ticket.html">Get a Ticket</a></div>';
+        document.getElementById('refreshQueue').disabled=true;
+        return
+    }
+    document.getElementById('refreshQueue').disabled=t.peopleWaiting<=0;
+    const total=t.initialPeopleWaiting||t.peopleWaiting;
+    const progress=total===0?100:Math.round((1-t.peopleWaiting/total)*100);
+    box.innerHTML=`<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><span class="eyebrow">YOUR TICKET</span><h2 style="font-size:32px;color:var(--red)">${t.ticketNumber}</h2><p>${t.service} · ${t.centre}</p></div><span class="status ${t.peopleWaiting===0?'available':'waiting'}">${t.peopleWaiting===0?'Your turn':'Waiting'}</span></div><div class="grid-3" style="margin:25px 0"><div class="stat-card"><div><strong>${t.peopleWaiting}</strong><small>People ahead</small></div></div><div class="stat-card"><div><strong>${t.waitingTime} min</strong><small>Estimated wait</small></div></div><div class="stat-card"><div><strong>${t.peopleWaiting===0?'Now':'In queue'}</strong><small>Queue status</small></div></div></div><h3>Queue progress</h3><div class="progress" style="margin:12px 0"><span style="width:${progress}%"></span></div><p class="muted">${progress}% simulated progress</p><div class="notice">Demo only: pressing Refresh Queue simulates one person being served and reduces the estimated wait by 4 minutes. This is not live queue information.</div></div>`
+}
+document.getElementById('refreshQueue').onclick=()=> {
+    const t=currentTicket();
+    if(!t||t.peopleWaiting<=0)return;
+    t.peopleWaiting=Math.max(0,t.peopleWaiting-1);
+    t.waitingTime=Math.max(0,t.waitingTime-4);
+    save('myTurnTicket',t);
+    addNotification('Queue position updated',`${t.ticketNumber}: ${t.peopleWaiting} people ahead.`);
+    renderQueue()
+}
+;
+renderQueue();
+</script></body></html>

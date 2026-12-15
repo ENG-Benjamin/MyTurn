@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Centres | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Service Centres</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
+<div class="page-heading"><div><h1>Find a Service Centre</h1><p>Search centres and compare sample queue estimates.</p></div></div>
+<div class="search-row"><input class="form-control" id="centreSearch" placeholder="Search by centre or area"><select class="form-control filter-select" id="centreFilter"><option value="all">All centres</option><option value="available">Available</option><option value="busy">Busy</option></select></div>
+<div class="grid-3" style="margin-bottom:20px"><div class="stat-card"><div><strong id="totalCount">3</strong><small>Total centres</small></div></div><div class="stat-card"><div><strong id="availableCount">2</strong><small>Available</small></div></div><div class="stat-card"><div><strong>15–40 min</strong><small>Sample waiting range</small></div></div></div>
+<div id="centreList" class="grid-2"></div>
+<div class="panel" style="margin-top:22px"><h3>Centre location overview</h3><p class="muted" style="margin-top:8px">Illustrative map placeholder. Verified addresses and an interactive map can be added in a future version.</p><div class="empty" style="margin-top:15px">📍 Kigali, Rwanda — map integration not connected</div></div>
+<div class="notice">Centre information and queue figures are sample academic prototype data, not verified live Airtel information.</div>
+</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>function showCentres() {
+    const q=document.getElementById('centreSearch').value.toLowerCase(),
+    f=document.getElementById('centreFilter').value;
+    const list=CENTRES.filter(c=>(c.name+' '+c.area).toLowerCase().includes(q)&&(f==='all'||c.status===f));
+    document.getElementById('centreList').innerHTML=list.length?list.map(c=>`<article class="centre-card"><span class="status ${c.status}">${c.status==='available'?'Available':'Busy'}</span><h3>${c.name}</h3><p class="centre-meta">📍 ${c.area}</p><div class="centre-stats"><div><strong>${c.waitingTime} min</strong><small>Estimated wait</small></div><div><strong>${c.peopleWaiting}</strong><small>People waiting</small></div></div><button class="btn" data-centre="${c.id}" ${c.status==='busy'?'disabled':''}>${c.status==='busy'?'Currently busy':'Get a Ticket'}</button></article>`).join(''):'<div class="empty">No matching centres found.</div>';
+    document.getElementById('totalCount').textContent=CENTRES.length;
+    document.getElementById('availableCount').textContent=CENTRES.filter(c=>c.status==='available').length;
+    document.querySelectorAll('[data-centre]').forEach(b=>b.addEventListener('click',()=> {
+        const c=CENTRES.find(x=>x.id===Number(b.dataset.centre));save('selectedServiceCentre',c);location.href='get-ticket.html'
+    }
+    ));
+}
+document.getElementById('centreSearch').addEventListener('input',showCentres);
+document.getElementById('centreFilter').addEventListener('change',showCentres);
+showCentres();
+</script></body></html>

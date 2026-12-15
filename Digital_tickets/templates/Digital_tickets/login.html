@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="auth-wrap"><div class="auth-card"><a class="logo" href="index.html">MY<span>TURN</span></a><h1>Welcome back</h1><p>Sign in to continue to your MyTurn account.</p><div class="role-row"><button class="selected" type="button">Customer</button><button type="button" onclick="alert('Provider login is reserved for a future project module.')">Service Provider</button><button type="button" onclick="alert('Administrator login is reserved for a future project module.')">Administrator</button></div><form id="loginForm"><div class="field"><label for="phone">Phone number or email</label><input class="form-control" id="phone" required placeholder="Enter phone number or email"></div><div class="field"><label for="password">Password</label><input class="form-control" id="password" type="password" required placeholder="Enter password"></div><button class="btn" style="width:100%">Login</button></form><p style="margin-top:18px">New to MyTurn? <a href="signup.html" style="color:var(--red)">Create an account</a></p><p><a href="index.html">← Back to home</a></p><div class="notice">Demo login: any non-empty phone/email and password will work. This is not secure authentication.</div></div></div>
+<script>document.getElementById('loginForm').addEventListener('submit',e=> {
+    e.preventDefault();localStorage.setItem('myTurnUser',JSON.stringify( {
+        name:'MyTurn Customer',contact:document.getElementById('phone').value
+    }
+    ));location.href='dashboard.html'
+}
+);
+</script></body></html>

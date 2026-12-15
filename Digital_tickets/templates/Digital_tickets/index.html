@@ -1,0 +1,307 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skip the Queue | MyTurn</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="topbar">
+
+        <div class="container nav">
+
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <nav class="navlinks">
+
+                <a href="{% url 'home' %}">Home</a>
+
+                <a href="#how">How It Works</a>
+
+                <a href="{% url 'service_centres' %}">
+                    Service Centres
+                </a>
+
+                <a href="{% url 'login' %}">
+                    Login
+                </a>
+
+                <a class="btn" href="{% url 'signup' %}">
+                    Sign Up
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <div class="container hero-grid">
+
+            <div>
+
+                <span class="eyebrow">
+                    SMARTER CUSTOMER SERVICE
+                </span>
+
+                <h1>
+                    Skip the Queue.<br>
+                    Get Served Smarter.
+                </h1>
+
+                <p>
+                    Join a service-centre queue digitally,
+                    follow your ticket and spend less time
+                    waiting around.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a class="btn" href="{% url 'signup' %}">
+                        Get Started
+                    </a>
+
+                    <a class="btn btn-outline"
+                       href="{% url 'service_centres' %}">
+                        Explore Centres
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Sample Digital Ticket -->
+            <div class="mock-ticket">
+
+                <span class="eyebrow">
+                    YOUR DIGITAL TICKET
+                </span>
+
+                <div class="ticket-no">
+                    A047
+                </div>
+
+                <h3>
+                    SIM Replacement
+                </h3>
+
+                <p class="muted">
+                    Airtel Remera Service Centre
+                </p>
+
+                <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #ddd;">
+
+                <div class="ticket-grid">
+
+                    <div>
+                        <small>People ahead</small>
+                        <strong>06</strong>
+                    </div>
+
+                    <div>
+                        <small>Estimated wait</small>
+                        <strong>25 min</strong>
+                    </div>
+
+                </div>
+
+                <span class="status waiting">
+                    Waiting
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- How MyTurn Works -->
+    <section class="section" id="how">
+
+        <div class="container">
+
+            <div class="section-title">
+
+                <h2>How MyTurn Works</h2>
+
+                <p class="muted">
+                    A simple way to manage your service-centre visit.
+                </p>
+
+            </div>
+
+
+            <div class="cards">
+
+                <article class="card">
+
+                    <div class="icon-box">📍</div>
+
+                    <h3>1. Choose a Centre</h3>
+
+                    <p>
+                        Find a centre and review its sample
+                        queue information.
+                    </p>
+
+                </article>
+
+
+                <article class="card">
+
+                    <div class="icon-box">🎫</div>
+
+                    <h3>2. Get Your Ticket</h3>
+
+                    <p>
+                        Select the service you need and create
+                        a digital ticket.
+                    </p>
+
+                </article>
+
+
+                <article class="card">
+
+                    <div class="icon-box">⏱️</div>
+
+                    <h3>3. Track Your Queue</h3>
+
+                    <p>
+                        Follow your position and estimated
+                        waiting time.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Services Section -->
+    <section class="section" style="background: #fff;">
+
+        <div class="container">
+
+            <div class="section-title">
+
+                <h2>Services</h2>
+
+                <p class="muted">
+                    Choose the type of help you need.
+                </p>
+
+            </div>
+
+
+            <div class="cards">
+
+                <article class="card">
+
+                    <h3>SIM Registration</h3>
+
+                    <p>
+                        Assistance with registering a SIM card.
+                    </p>
+
+                </article>
+
+
+                <article class="card">
+
+                    <h3>SIM Replacement</h3>
+
+                    <p>
+                        Help replacing a SIM card.
+                    </p>
+
+                </article>
+
+
+                <article class="card">
+
+                    <h3>Mobile Money</h3>
+
+                    <p>
+                        Support for mobile money services.
+                    </p>
+
+                </article>
+
+
+                <article class="card">
+
+                    <h3>Customer Support</h3>
+
+                    <p>
+                        General customer assistance.
+                    </p>
+
+                </article>
+
+
+                <article class="card">
+
+                    <h3>Account Services</h3>
+
+                    <p>
+                        Account-related requests.
+                    </p>
+
+                </article>
+
+
+                <article class="card">
+
+                    <h3>Other Services</h3>
+
+                    <p>
+                        Other service-centre requests.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        MyTurn is an academic prototype and is not an official Airtel service.
+
+    </footer>
+
+</body>
+
+</html>
