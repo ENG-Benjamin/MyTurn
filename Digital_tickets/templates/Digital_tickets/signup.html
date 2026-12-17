@@ -1,12 +1,163 @@
+
+{% load static %}
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create Account | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body>
-<div class="auth-wrap"><div class="auth-card"><a class="logo" href="index.html">MY<span>TURN</span></a><h1>Create your account</h1><p>Register as a customer to use the ticketing prototype.</p><form id="signupForm"><div class="field"><label>Full name</label><input class="form-control" id="name" required placeholder="Your full name"></div><div class="field"><label>Phone number</label><input class="form-control" id="phone" required placeholder="07XXXXXXXX"></div><div class="field"><label>Email address</label><input class="form-control" id="email" type="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input class="form-control" id="password" type="password" minlength="4" required placeholder="Create a password"></div><button class="btn" style="width:100%">Create Account</button></form><p style="margin-top:18px">Already registered? <a href="login.html" style="color:var(--red)">Login</a></p><div class="notice">This demo stores basic profile details in your browser only. It does not create a secure account.</div></div></div>
-<script>document.getElementById('signupForm').addEventListener('submit',e=> {
-    e.preventDefault();const u= {
-        name:document.getElementById('name').value,contact:document.getElementById('phone').value,email:document.getElementById('email').value
-    }
-    ;localStorage.setItem('myTurnUser',JSON.stringify(u));location.href='dashboard.html'
-}
-);
-</script></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | MyTurn</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+</head>
+
+<body>
+
+    <div class="auth-wrap">
+
+        <div class="auth-card">
+
+            <!-- Logo -->
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <h1>Create your account</h1>
+
+            <p>
+                Register as a customer to use the ticketing prototype.
+            </p>
+
+            <!-- Registration Form -->
+            <form id="signupForm">
+
+                <div class="field">
+
+                    <label for="name">Full name</label>
+
+                    <input
+                        class="form-control"
+                        id="name"
+                        name="name"
+                        required
+                        placeholder="Your full name"
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="phone">Phone number</label>
+
+                    <input
+                        class="form-control"
+                        id="phone"
+                        name="phone"
+                        required
+                        placeholder="07XXXXXXXX"
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="email">Email address</label>
+
+                    <input
+                        class="form-control"
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="you@example.com"
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        class="form-control"
+                        id="password"
+                        name="password"
+                        type="password"
+                        minlength="4"
+                        required
+                        placeholder="Create a password"
+                    >
+
+                </div>
+
+                <button class="btn" style="width: 100%;">
+                    Create Account
+                </button>
+
+            </form>
+
+            <!-- Login Link -->
+            <p style="margin-top: 18px;">
+
+                Already registered?
+
+                <a href="{% url 'login' %}"
+                   style="color: var(--red);">
+                    Login
+                </a>
+
+            </p>
+
+            <!-- Information Notice -->
+            <div class="notice">
+
+                This demo stores basic profile details in your browser only.
+                It does not create a secure account.
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Temporary Frontend Registration Logic -->
+    <script>
+
+        document.getElementById('signupForm').addEventListener(
+            'submit',
+            function(e) {
+
+                e.preventDefault();
+
+                const user = {
+
+                    name: document.getElementById('name').value,
+
+                    contact: document.getElementById('phone').value,
+
+                    email: document.getElementById('email').value
+
+                };
+
+                localStorage.setItem(
+                    'myTurnUser',
+                    JSON.stringify(user)
+                );
+
+                window.location.href = "{% url 'dashboard' %}";
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
