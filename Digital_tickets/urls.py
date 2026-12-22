@@ -7,7 +7,7 @@ urlpatterns = [
 
     path('service-centres/', views.service_centres, name='service_centres'),
 
-    path('login/', views.login, name='login'),
+    path('login/', views.login_view, name='login'),
 
     path('signup/', views.signup, name='signup'),
 
@@ -22,4 +22,43 @@ urlpatterns = [
     path('ticket-history/', views.ticket_history, name='ticket_history'),
 
     path('notifications/', views.notifications, name='notifications'),
+
+
+    path(
+        '',
+        views.home,
+        name='home'
+    ),
+
+    path(
+        'login/',
+        views.login_view,
+        name='login'
+    ),
+
+    path(
+        'logout/',
+        views.logout_view,
+        name='logout'
+    ),
+
+    path(
+        'signup/',
+        views.signup,
+        name='signup'
+    ),
+
+    path(
+        'dashboard/',
+        views.dashboard,
+        name='dashboard'
+    ),
+
+    path(
+        'service-centres/',
+        views.service_centres,
+        name='service_centres'
+    ),
+
+
 ]
