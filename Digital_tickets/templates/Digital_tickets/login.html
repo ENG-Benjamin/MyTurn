@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -38,32 +37,43 @@
                 Sign in to continue to your MyTurn account.
             </p>
 
-
-            <!-- User Roles -->
+            <!-- User Role Selection -->
             <div class="role-row">
 
-                <button class="selected" type="button">
+                <button
+                    type="button"
+                    class="selected"
+                    data-role="customer"
+                    aria-pressed="true"
+                >
                     Customer
                 </button>
 
                 <button
                     type="button"
-                    onclick="alert('Provider login is reserved for a future project module.')"
+                    data-role="service_provider"
+                    aria-pressed="false"
                 >
                     Service Provider
                 </button>
 
                 <button
                     type="button"
-                    onclick="alert('Administrator login is reserved for a future project module.')"
+                    data-role="administrator"
+                    aria-pressed="false"
                 >
                     Administrator
                 </button>
 
             </div>
 
+            <!-- Account Information -->
+            <div class="notice">
+                Select your account type, then enter your
+                registered phone number or email and password.
+            </div>
 
-            <!-- Display Django Messages -->
+            <!-- Django Messages -->
             {% if messages %}
 
                 {% for message in messages %}
@@ -76,7 +86,6 @@
 
             {% endif %}
 
-
             <!-- Login Form -->
             <form
                 id="loginForm"
@@ -85,6 +94,14 @@
             >
 
                 {% csrf_token %}
+
+                <!-- Selected Role -->
+                <input
+                    type="hidden"
+                    id="account_type"
+                    name="account_type"
+                    value="{{ request.POST.account_type|default:'customer' }}"
+                >
 
                 <!-- Phone Number or Email -->
                 <div class="field">
@@ -106,7 +123,6 @@
 
                 </div>
 
-
                 <!-- Password -->
                 <div class="field">
 
@@ -121,11 +137,10 @@
                         type="password"
                         required
                         autocomplete="current-password"
-                        placeholder="Enter password"
+                        placeholder="Enter your password"
                     >
 
                 </div>
-
 
                 <!-- Login Button -->
                 <button
@@ -138,8 +153,7 @@
 
             </form>
 
-
-            <!-- Registration Link -->
+            <!-- Signup Link -->
             <p style="margin-top: 18px;">
 
                 New to MyTurn?
@@ -153,8 +167,7 @@
 
             </p>
 
-
-            <!-- Back to Homepage -->
+            <!-- Homepage Link -->
             <p>
 
                 <a href="{% url 'home' %}">
@@ -163,16 +176,81 @@
 
             </p>
 
-
-            <!-- Demo Notice Removed -->
-            <!-- Django now handles authentication -->
-
         </div>
 
     </div>
 
+
+    <!-- Role Selection JavaScript -->
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const roleButtons = document.querySelectorAll(
+                '.role-row button'
+            );
+
+            const accountTypeInput = document.getElementById(
+                'account_type'
+            );
+
+            const allowedRoles = [
+                'customer',
+                'service_provider',
+                'administrator'
+            ];
+
+
+            // Select an account type
+            function selectRole(role) {
+
+                if (!allowedRoles.includes(role)) {
+                    role = 'customer';
+                }
+
+                accountTypeInput.value = role;
+
+                roleButtons.forEach(function(button) {
+
+                    const isSelected = button.dataset.role === role;
+
+                    button.classList.toggle(
+                        'selected',
+                        isSelected
+                    );
+
+                    button.setAttribute(
+                        'aria-pressed',
+                        isSelected ? 'true' : 'false'
+                    );
+
+                });
+
+            }
+
+
+            // Handle role button clicks
+            roleButtons.forEach(function(button) {
+
+                button.addEventListener('click', function(event) {
+
+                    event.preventDefault();
+
+                    selectRole(button.dataset.role);
+
+                });
+
+            });
+
+
+            // Restore the selected role
+            // or default to Customer
+            selectRole(accountTypeInput.value);
+
+        });
+
+    </script>
+
 </body>
 
 </html>
-
-

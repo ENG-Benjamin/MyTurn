@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -9,11 +8,9 @@
 
     <title>Create Account | MyTurn</title>
 
-    <!-- Main CSS -->
     <link rel="stylesheet"
           href="{% static 'Digital_tickets/css/style.css' %}">
 
-    <!-- Page-specific CSS -->
     <link rel="stylesheet"
           href="{% static 'Digital_tickets/css/page.css' %}">
 </head>
@@ -24,7 +21,6 @@
 
         <div class="auth-card">
 
-            <!-- Logo -->
             <a class="logo" href="{% url 'home' %}">
                 MY<span>TURN</span>
             </a>
@@ -35,8 +31,11 @@
                 Register as a customer to use the ticketing prototype.
             </p>
 
-            <!-- Registration Form -->
-            <form id="signupForm">
+            <form id="signupForm"
+                  method="POST"
+                  action="{% url 'signup' %}">
+
+                {% csrf_token %}
 
                 <div class="field">
 
@@ -45,9 +44,27 @@
                     <input
                         class="form-control"
                         id="name"
-                        name="name"
+                        name="full_name"
+                        type="text"
                         required
                         placeholder="Your full name"
+                        value="{{ request.POST.full_name|default:'' }}"
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="username">Username</label>
+
+                    <input
+                        class="form-control"
+                        id="username"
+                        name="username"
+                        type="text"
+                        required
+                        placeholder="Choose a username"
+                        value="{{ request.POST.username|default:'' }}"
                     >
 
                 </div>
@@ -60,8 +77,10 @@
                         class="form-control"
                         id="phone"
                         name="phone"
+                        type="tel"
                         required
                         placeholder="07XXXXXXXX"
+                        value="{{ request.POST.phone|default:'' }}"
                     >
 
                 </div>
@@ -77,6 +96,7 @@
                         type="email"
                         required
                         placeholder="you@example.com"
+                        value="{{ request.POST.email|default:'' }}"
                     >
 
                 </div>
@@ -90,20 +110,50 @@
                         id="password"
                         name="password"
                         type="password"
-                        minlength="4"
+                        minlength="8"
                         required
                         placeholder="Create a password"
                     >
 
                 </div>
 
-                <button class="btn" style="width: 100%;">
+                <div class="field">
+
+                    <label for="confirm_password">
+                        Confirm password
+                    </label>
+
+                    <input
+                        class="form-control"
+                        id="confirm_password"
+                        name="confirm_password"
+                        type="password"
+                        minlength="8"
+                        required
+                        placeholder="Enter your password again"
+                    >
+
+                </div>
+
+                <button class="btn" type="submit"
+                        style="width: 100%;">
                     Create Account
                 </button>
 
             </form>
 
-            <!-- Login Link -->
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="notice">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
             <p style="margin-top: 18px;">
 
                 Already registered?
@@ -115,49 +165,14 @@
 
             </p>
 
-            <!-- Information Notice -->
             <div class="notice">
-
-                This demo stores basic profile details in your browser only.
-                It does not create a secure account.
-
+                Your account details will be managed by the
+                MyTurn server.
             </div>
 
         </div>
 
     </div>
 
-    <!-- Temporary Frontend Registration Logic -->
-    <script>
-
-        document.getElementById('signupForm').addEventListener(
-            'submit',
-            function(e) {
-
-                e.preventDefault();
-
-                const user = {
-
-                    name: document.getElementById('name').value,
-
-                    contact: document.getElementById('phone').value,
-
-                    email: document.getElementById('email').value
-
-                };
-
-                localStorage.setItem(
-                    'myTurnUser',
-                    JSON.stringify(user)
-                );
-
-                window.location.href = "{% url 'dashboard' %}";
-
-            }
-        );
-
-    </script>
-
 </body>
-
 </html>

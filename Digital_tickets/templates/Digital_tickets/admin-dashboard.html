@@ -1,0 +1,211 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administrator Dashboard | MyTurn</title>
+
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <nav class="side-nav">
+
+                <a class="active"
+                   href="{% url 'admin_dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'admin:index' %}">
+                    User Management
+                </a>
+
+                <a href="{% url 'service_centres' %}">
+                    Service Centres
+                </a>
+
+                <a href="{% url 'notifications' %}">
+                    Notifications
+                </a>
+
+            </nav>
+
+            <div class="side-bottom">
+
+                <a href="{% url 'admin:index' %}">
+                    Django Administration
+                </a>
+
+                <a href="{% url 'logout' %}">
+                    Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <!-- Header -->
+            <header class="app-header">
+
+                <h2>Administrator Dashboard</h2>
+
+                <div class="profile">
+
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="profile-text">
+                        <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                        <br>
+                        <small>Administrator</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- Dashboard Content -->
+            <section class="page">
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>
+                            Welcome, {{ request.user.first_name|default:request.user.username }}
+                        </h1>
+
+                        <p>
+                            Manage and oversee the MyTurn ticketing system.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Statistics -->
+                <div class="grid-3">
+
+                    <div class="stat-card">
+
+                        <div class="icon-box">👥</div>
+
+                        <div>
+                            <strong>—</strong>
+                            <small>Registered Users</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="icon-box">🏢</div>
+
+                        <div>
+                            <strong>—</strong>
+                            <small>Service Centres</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="icon-box">🎫</div>
+
+                        <div>
+                            <strong>—</strong>
+                            <small>Total Tickets</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Administration -->
+                <div class="panel" style="margin-top: 22px;">
+
+                    <h3>System Administration</h3>
+
+                    <p class="muted" style="margin-top: 8px;">
+
+                        Manage user accounts, assign service provider roles
+                        and oversee the platform.
+
+                    </p>
+
+                    <div class="actions">
+
+                        <a href="{% url 'admin:index' %}"
+                           class="btn">
+                            Manage Users
+                        </a>
+
+                        <a href="{% url 'service_centres' %}"
+                           class="btn btn-outline">
+                            View Service Centres
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Administrator Information -->
+                <div class="panel" style="margin-top: 22px;">
+
+                    <h3>Administrator Information</h3>
+
+                    <p style="margin-top: 12px;">
+                        <strong>Username:</strong>
+                        {{ request.user.username }}
+                    </p>
+
+                    <p style="margin-top: 8px;">
+                        <strong>Email:</strong>
+                        {{ request.user.email }}
+                    </p>
+
+                    <p style="margin-top: 8px;">
+                        <strong>Permission:</strong>
+                        Administrator
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

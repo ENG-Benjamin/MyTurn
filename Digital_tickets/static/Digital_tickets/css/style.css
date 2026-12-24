@@ -521,17 +521,31 @@ label {
 
 .role-row button {
     flex:1;
-    border:1px solid var(--line);
-    background:#fff;
-    padding:10px;
+    border:1px solid var(--red);
+    background:var(--red);
+    color:var(--white);
+    padding:12px 10px;
     border-radius:7px;
-    font-size:12px
+    font-size:12px;
+    font-weight:700;
+    transition:background .2s ease,border-color .2s ease,transform .2s ease
 }
 
 .role-row button.selected {
-    border-color:var(--red);
-    color:var(--red);
-    background:#fff6f6
+    border-color:var(--red-dark);
+    color:var(--white);
+    background:var(--red-dark)
+}
+
+.role-row button:hover {
+    border-color:var(--red-dark);
+    background:var(--red-dark);
+    color:var(--white)
+}
+
+.role-row button:focus-visible {
+    outline:3px solid rgba(230,0,0,.3);
+    outline-offset:3px
 }
 
 .hidden {

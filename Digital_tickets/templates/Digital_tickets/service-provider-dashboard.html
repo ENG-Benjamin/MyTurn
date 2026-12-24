@@ -1,0 +1,217 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Service Provider Dashboard | MyTurn</title>
+
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <nav class="side-nav">
+
+                <a class="active"
+                   href="{% url 'provider_dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'get_ticket' %}">
+                    Ticket Management
+                </a>
+
+                <a href="{% url 'track_queue' %}">
+                    Queue Management
+                </a>
+
+                <a href="{% url 'ticket_history' %}">
+                    Ticket History
+                </a>
+
+                <a href="{% url 'notifications' %}">
+                    Notifications
+                </a>
+
+                <a href="{% url 'service_centres' %}">
+                    Service Centres
+                </a>
+
+            </nav>
+
+            <div class="side-bottom">
+
+                <a href="{% url 'logout' %}">
+                    Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <!-- Header -->
+            <header class="app-header">
+
+                <div>
+                    <h2>Service Provider Dashboard</h2>
+                </div>
+
+                <div class="profile">
+
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="profile-text">
+                        <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                        <br>
+                        <small>Service Provider</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- Dashboard Content -->
+            <section class="page">
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>
+                            Welcome, {{ request.user.first_name|default:request.user.username }}
+                        </h1>
+
+                        <p>
+                            Manage customer tickets and service centre queues.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Statistics -->
+                <div class="grid-3">
+
+                    <div class="stat-card">
+
+                        <div class="icon-box">🎫</div>
+
+                        <div>
+                            <strong>—</strong>
+                            <small>Tickets Today</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="icon-box">⏳</div>
+
+                        <div>
+                            <strong>—</strong>
+                            <small>Customers Waiting</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="icon-box">✓</div>
+
+                        <div>
+                            <strong>—</strong>
+                            <small>Completed Services</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Queue Management -->
+                <div class="panel" style="margin-top: 22px;">
+
+                    <h3>Queue Management</h3>
+
+                    <p class="muted" style="margin-top: 8px;">
+
+                        Monitor waiting customers, manage active tickets
+                        and assist customers at your assigned service centre.
+
+                    </p>
+
+                    <div class="actions">
+
+                        <a href="{% url 'track_queue' %}"
+                           class="btn">
+                            View Queue
+                        </a>
+
+                        <a href="{% url 'get_ticket' %}"
+                           class="btn btn-outline">
+                            Ticket Management
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- System Information -->
+                <div class="panel" style="margin-top: 22px;">
+
+                    <h3>Service Provider Information</h3>
+
+                    <p style="margin-top: 12px;">
+                        <strong>Username:</strong>
+                        {{ request.user.username }}
+                    </p>
+
+                    <p style="margin-top: 8px;">
+                        <strong>Email:</strong>
+                        {{ request.user.email }}
+                    </p>
+
+                    <p style="margin-top: 8px;">
+                        <strong>Account Role:</strong>
+                        Service Provider
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
