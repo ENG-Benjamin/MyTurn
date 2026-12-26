@@ -1,39 +1,801 @@
+{% load static %}
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Notifications | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Notifications</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
-<div class="page-heading"><div><h1>Notifications</h1><p>Updates about your tickets and queue activity.</p></div><div class="actions"><button class="btn btn-outline" id="markAll">Mark all read</button><button class="btn btn-light" id="clearNotifications">Clear all</button></div></div>
-<div class="search-row"><select class="form-control filter-select" id="notificationFilter"><option value="all">All notifications</option><option value="unread">Unread</option><option value="read">Read</option></select><span class="pill" id="notificationCount"></span></div><div id="notificationList"></div>
-</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>if(!localStorage.getItem('myTurnNotifications'))save('myTurnNotifications',[ {
-    id:1,title:'Welcome to MyTurn',message:'You can now explore the digital ticketing prototype.',date:new Date().toLocaleString(),read:false
-}
-]);
-function renderNotifications() {
-    const all=read('myTurnNotifications',[]),
-    f=document.getElementById('notificationFilter').value;
-    const shown=all.filter(n=>f==='all'||(f==='read'?n.read:!n.read));
-    document.getElementById('notificationCount').textContent=all.filter(n=>!n.read).length+' unread';
-    document.getElementById('notificationList').innerHTML=shown.length?shown.map(n=>`<article class="notification ${n.read?'':'unread'}"><div class="icon-box">🔔</div><div style="flex:1"><strong>${n.title}</strong><p>${n.message}</p><small>${n.date}</small></div><button class="btn btn-light" data-read="${n.id}">${n.read?'Read':'Mark read'}</button></article>`).join(''):'<div class="empty">No notifications in this view.</div>';
-    document.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=> {
-        const a=read('myTurnNotifications',[]);const n=a.find(x=>String(x.id)===b.dataset.read);if(n)n.read=true;save('myTurnNotifications',a);renderNotifications()
-    }
-    )
-}
-document.getElementById('notificationFilter').onchange=renderNotifications;
-document.getElementById('markAll').onclick=()=> {
-    const a=read('myTurnNotifications',[]).map(n=>( {
-        ...n,read:true
-    }
-    ));
-    save('myTurnNotifications',a);
-    renderNotifications()
-}
-;
-document.getElementById('clearNotifications').onclick=()=> {
-    if(confirm('Clear all notifications?')) {
-        save('myTurnNotifications',[]);
-        renderNotifications()
-    }
-}
-;
-renderNotifications();
-</script></body></html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | MyTurn</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <!-- Page CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <nav class="side-nav">
+
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'get_ticket' %}">
+                    Get a Ticket
+                </a>
+
+                <a href="{% url 'digital_ticket' %}">
+                    My Ticket
+                </a>
+
+                <a href="{% url 'track_queue' %}">
+                    Track Queue
+                </a>
+
+                <a href="{% url 'ticket_history' %}">
+                    Ticket History
+                </a>
+
+                <a href="{% url 'notifications' %}" class="active">
+                    Notifications
+                </a>
+
+                <a href="{% url 'service_centres' %}">
+                    Service Centres
+                </a>
+
+            </nav>
+
+            <div class="side-bottom">
+
+                <a href="{% url 'logout' %}">
+                    Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main">
+
+
+            <!-- Header -->
+            <header class="app-header">
+
+                <div class="notification-header-left">
+
+                    <button
+                        class="menu-btn"
+                        id="menuButton"
+                        type="button"
+                    >
+                        ☰
+                    </button>
+
+                    <div>
+
+                        <h2>Notifications</h2>
+
+                        <span class="tag">
+                            MyTurn Customer Portal
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- User Profile -->
+                <div class="profile">
+
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="profile-text">
+
+                        <strong>
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </strong>
+
+                        <br>
+
+                        <span class="tag">
+                            Customer
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- Page Content -->
+            <section class="page">
+
+
+                <!-- Page Heading -->
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>Notifications</h1>
+
+                        <p>
+                            Stay informed about your tickets,
+                            queue updates and service-centre activity.
+                        </p>
+
+                    </div>
+
+
+                    <div class="notification-heading-actions">
+
+                        <button
+                            class="btn btn-outline"
+                            id="markAll"
+                            type="button"
+                        >
+                            ✓ Mark All Read
+                        </button>
+
+                        <button
+                            class="btn btn-light"
+                            id="clearNotifications"
+                            type="button"
+                        >
+                            Clear All
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Notification Statistics -->
+                <div class="notification-statistics">
+
+
+                    <!-- Total Notifications -->
+                    <div class="notification-stat-card">
+
+                        <div class="notification-stat-icon">
+                            🔔
+                        </div>
+
+                        <div>
+
+                            <strong id="totalNotifications">
+                                0
+                            </strong>
+
+                            <span>
+                                Total Notifications
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Unread Notifications -->
+                    <div class="notification-stat-card">
+
+                        <div class="notification-stat-icon unread-stat-icon">
+                            ●
+                        </div>
+
+                        <div>
+
+                            <strong id="unreadNotifications">
+                                0
+                            </strong>
+
+                            <span>
+                                Unread Notifications
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Read Notifications -->
+                    <div class="notification-stat-card">
+
+                        <div class="notification-stat-icon read-stat-icon">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <strong id="readNotifications">
+                                0
+                            </strong>
+
+                            <span>
+                                Read Notifications
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Notification Main Panel -->
+                <div class="notification-panel">
+
+
+                    <!-- Panel Heading -->
+                    <div class="notification-panel-heading">
+
+                        <div>
+
+                            <h3>Recent Updates</h3>
+
+                            <p>
+                                Your latest MyTurn messages and alerts.
+                            </p>
+
+                        </div>
+
+                        <span
+                            class="unread-counter"
+                            id="notificationCount"
+                        >
+                            0 Unread
+                        </span>
+
+                    </div>
+
+
+                    <!-- Search and Filter -->
+                    <div class="notification-toolbar">
+
+
+                        <!-- Search -->
+                        <div class="notification-search">
+
+                            <span>⌕</span>
+
+                            <input
+                                type="search"
+                                id="notificationSearch"
+                                placeholder="Search notifications..."
+                            >
+
+                        </div>
+
+
+                        <!-- Filter -->
+                        <div class="notification-filter">
+
+                            <select
+                                class="form-control"
+                                id="notificationFilter"
+                            >
+
+                                <option value="all">
+                                    All Notifications
+                                </option>
+
+                                <option value="unread">
+                                    Unread
+                                </option>
+
+                                <option value="read">
+                                    Read
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Notification List -->
+                    <div
+                        id="notificationList"
+                        class="notification-list"
+                    ></div>
+
+
+                </div>
+
+
+                <!-- Information -->
+                <div class="notification-information">
+
+                    <div class="notification-info-icon">
+                        i
+                    </div>
+
+                    <div>
+
+                        <strong>Notification Information</strong>
+
+                        <p>
+                            MyTurn notifications help you stay updated
+                            about ticket creation, queue position,
+                            service calls and ticket status.
+                            Check regularly for important updates.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Quick Links -->
+                <div class="notification-quick-links">
+
+                    <a
+                        href="{% url 'digital_ticket' %}"
+                        class="btn"
+                    >
+                        View My Ticket
+                    </a>
+
+                    <a
+                        href="{% url 'track_queue' %}"
+                        class="btn btn-outline"
+                    >
+                        Track My Queue
+                    </a>
+
+                </div>
+
+
+            </section>
+
+
+            <!-- Footer -->
+            <footer class="footer">
+
+                MyTurn – Academic Prototype |
+                Airtel Digital Ticketing System
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- Application JavaScript -->
+    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
+
+
+    <!-- Notification Functionality -->
+    <script>
+
+        // DOM Elements
+
+        const notificationList = document.getElementById(
+            'notificationList'
+        );
+
+        const notificationFilter = document.getElementById(
+            'notificationFilter'
+        );
+
+        const notificationSearch = document.getElementById(
+            'notificationSearch'
+        );
+
+        const markAllButton = document.getElementById(
+            'markAll'
+        );
+
+        const clearAllButton = document.getElementById(
+            'clearNotifications'
+        );
+
+
+        // Create Welcome Notification
+        if (!localStorage.getItem('myTurnNotifications')) {
+
+            save('myTurnNotifications', [
+                {
+                    id: 1,
+                    title: 'Welcome to MyTurn',
+                    message: 'You can now explore the digital ticketing prototype.',
+                    date: new Date().toLocaleString(),
+                    read: false
+                }
+            ]);
+
+        }
+
+
+        // Escape HTML
+        function escapeHTML(value) {
+
+            return String(value ?? '').replace(
+                /[&<>"']/g,
+                function(character) {
+
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#039;'
+                    }[character];
+
+                }
+            );
+
+        }
+
+
+        // Read Notification Data
+        function getNotifications() {
+
+            const notifications = read(
+                'myTurnNotifications',
+                []
+            );
+
+            return Array.isArray(notifications)
+                ? notifications
+                : [];
+
+        }
+
+
+        // Update Notification Statistics
+        function updateNotificationStatistics(items) {
+
+            const unread = items.filter(
+                notification => !notification.read
+            ).length;
+
+            const total = items.length;
+
+            const readCount = total - unread;
+
+
+            document.getElementById(
+                'totalNotifications'
+            ).textContent = total;
+
+
+            document.getElementById(
+                'unreadNotifications'
+            ).textContent = unread;
+
+
+            document.getElementById(
+                'readNotifications'
+            ).textContent = readCount;
+
+
+            document.getElementById(
+                'notificationCount'
+            ).textContent = unread + ' Unread';
+
+
+            markAllButton.disabled = unread === 0;
+
+            clearAllButton.disabled = total === 0;
+
+        }
+
+
+        // Render Notifications
+        function renderNotifications() {
+
+            const allNotifications = getNotifications();
+
+            const filter = notificationFilter.value;
+
+            const search = notificationSearch.value
+                .trim()
+                .toLowerCase();
+
+
+            // Update Statistics
+            updateNotificationStatistics(allNotifications);
+
+
+            // Apply Search and Filters
+            const filteredNotifications = allNotifications.filter(
+                function(notification) {
+
+                    const title = String(
+                        notification.title || ''
+                    ).toLowerCase();
+
+                    const message = String(
+                        notification.message || ''
+                    ).toLowerCase();
+
+
+                    const matchesSearch =
+                        title.includes(search) ||
+                        message.includes(search);
+
+
+                    const matchesFilter =
+                        filter === 'all' ||
+                        (filter === 'unread' && !notification.read) ||
+                        (filter === 'read' && notification.read);
+
+
+                    return matchesSearch && matchesFilter;
+
+                }
+            );
+
+
+            // Empty Notification List
+            if (filteredNotifications.length === 0) {
+
+                const emptyMessage = allNotifications.length === 0
+                    ? 'You do not have any notifications yet.'
+                    : 'No notifications match your search or filter.';
+
+
+                notificationList.innerHTML = `
+
+                    <div class="notification-empty">
+
+                        <div class="notification-empty-icon">
+                            🔔
+                        </div>
+
+                        <h3>No Notifications Found</h3>
+
+                        <p>
+                            ${escapeHTML(emptyMessage)}
+                        </p>
+
+                    </div>
+
+                `;
+
+                return;
+
+            }
+
+
+            // Build Notification Cards
+            notificationList.innerHTML = filteredNotifications.map(
+                function(notification) {
+
+                    const isUnread = !notification.read;
+
+                    const notificationId = escapeHTML(
+                        notification.id
+                    );
+
+                    const title = escapeHTML(
+                        notification.title
+                    );
+
+                    const message = escapeHTML(
+                        notification.message
+                    );
+
+                    const date = escapeHTML(
+                        notification.date || 'Date unavailable'
+                    );
+
+
+                    return `
+
+                        <article class="notification-card ${isUnread ? 'unread' : 'read'}">
+
+                            <div class="notification-icon">
+
+                                🔔
+
+                            </div>
+
+
+                            <div class="notification-content">
+
+                                <div class="notification-title-row">
+
+                                    <strong>
+                                        ${title}
+                                    </strong>
+
+                                    ${isUnread
+                                        ? '<span class="unread-dot"></span>'
+                                        : ''
+                                    }
+
+                                </div>
+
+
+                                <p>
+                                    ${message}
+                                </p>
+
+
+                                <small>
+                                    ${date}
+                                </small>
+
+                            </div>
+
+
+                            <div class="notification-card-action">
+
+                                <button
+                                    class="notification-read-button"
+                                    type="button"
+                                    data-read="${notificationId}"
+                                >
+
+                                    ${isUnread ? 'Mark Read' : 'Read'}
+
+                                </button>
+
+                            </div>
+
+                        </article>
+
+                    `;
+
+                }
+            ).join('');
+
+
+            // Mark Individual Notification as Read
+            notificationList.querySelectorAll(
+                '[data-read]'
+            ).forEach(function(button) {
+
+                button.addEventListener('click', function() {
+
+                    const notifications = getNotifications();
+
+                    const notification = notifications.find(
+                        item => String(item.id) === button.dataset.read
+                    );
+
+                    if (notification && !notification.read) {
+
+                        notification.read = true;
+
+                        save(
+                            'myTurnNotifications',
+                            notifications
+                        );
+
+                        renderNotifications();
+
+                    }
+
+                });
+
+            });
+
+        }
+
+
+        // Search Notifications
+        notificationSearch.addEventListener(
+            'input',
+            renderNotifications
+        );
+
+
+        // Filter Notifications
+        notificationFilter.addEventListener(
+            'change',
+            renderNotifications
+        );
+
+
+        // Mark All Notifications as Read
+        markAllButton.addEventListener(
+            'click',
+            function() {
+
+                const notifications = getNotifications().map(
+                    function(notification) {
+
+                        return {
+                            ...notification,
+                            read: true
+                        };
+
+                    }
+                );
+
+
+                save(
+                    'myTurnNotifications',
+                    notifications
+                );
+
+                renderNotifications();
+
+            }
+        );
+
+
+        // Clear All Notifications
+        clearAllButton.addEventListener(
+            'click',
+            function() {
+
+                const confirmed = confirm(
+                    'Are you sure you want to clear all notifications?'
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+
+                save(
+                    'myTurnNotifications',
+                    []
+                );
+
+                renderNotifications();
+
+            }
+        );
+
+
+        // Mobile Sidebar
+        const menuButton = document.getElementById(
+            'menuButton'
+        );
+
+        const sidebar = document.getElementById(
+            'sidebar'
+        );
+
+        if (menuButton && sidebar) {
+
+            menuButton.addEventListener(
+                'click',
+                function() {
+
+                    sidebar.classList.toggle('open');
+
+                }
+            );
+
+        }
+
+
+        // Initial Display
+        renderNotifications();
+
+    </script>
+
+</body>
+
+</html> 

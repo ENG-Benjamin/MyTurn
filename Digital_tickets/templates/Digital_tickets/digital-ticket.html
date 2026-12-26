@@ -1,14 +1,591 @@
+{% load static %}
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Digital Ticket | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Digital Ticket</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
-<div class="page-heading"><div><h1>Your Digital Ticket</h1><p>Keep this ticket available during your service-centre visit.</p></div></div>
-<div id="ticketDisplay"></div>
-</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>const t=currentTicket(),
-box=document.getElementById('ticketDisplay');
-if(!t) {
-    box.innerHTML='<div class="empty"><h3>No active ticket</h3><p>Create a ticket before viewing it here.</p><a class="btn" style="margin-top:15px" href="get-ticket.html">Get a Ticket</a></div>';
-}
-else {
-    box.innerHTML=`<div class="ticket-paper"><span class="eyebrow">MYTURN DIGITAL TICKET</span><div class="ticket-number">${t.ticketNumber}</div><h2>${t.service}</h2><p class="muted">${t.centre}</p><div class="ticket-grid"><div><small>People waiting</small><strong>${t.peopleWaiting}</strong></div><div><small>Estimated wait</small><strong>${t.waitingTime} minutes</strong></div><div><small>Date issued</small><strong>${t.date}</strong></div><div><small>Status</small><strong>${t.status}</strong></div></div><div class="notice">Present your ticket number to the service representative. QR validation is not implemented in this prototype.</div><div class="actions no-print" style="justify-content:center"><button class="btn" onclick="window.print()">Print Ticket</button><a class="btn btn-outline" href="track-queue.html">Track Queue</a></div></div>`
-}
-</script></body></html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Ticket | MyTurn</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <!-- Page CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <nav class="side-nav">
+
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'get_ticket' %}">
+                    Get a Ticket
+                </a>
+
+                <a href="{% url 'digital_ticket' %}" class="active">
+                    My Ticket
+                </a>
+
+                <a href="{% url 'track_queue' %}">
+                    Track Queue
+                </a>
+
+                <a href="{% url 'ticket_history' %}">
+                    Ticket History
+                </a>
+
+                <a href="{% url 'notifications' %}">
+                    Notifications
+                </a>
+
+                <a href="{% url 'service_centres' %}">
+                    Service Centres
+                </a>
+
+            </nav>
+
+            <div class="side-bottom">
+
+                <a href="{% url 'logout' %}">
+                    Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <!-- Header -->
+            <header class="app-header">
+
+                <div class="digital-header-left">
+
+                    <button
+                        class="menu-btn"
+                        id="menuButton"
+                        type="button"
+                    >
+                        ☰
+                    </button>
+
+                    <div>
+
+                        <h2>Digital Ticket</h2>
+
+                        <span class="tag">
+                            MyTurn Customer Portal
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- User Profile -->
+                <div class="profile">
+
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="profile-text">
+
+                        <strong>
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </strong>
+
+                        <br>
+
+                        <span class="tag">
+                            Customer
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- Page Content -->
+            <section class="page">
+
+                <!-- Page Heading -->
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>Your Digital Ticket</h1>
+
+                        <p>
+                            Keep your ticket available during your
+                            Airtel service-centre visit.
+                        </p>
+
+                    </div>
+
+                    <a href="{% url 'get_ticket' %}"
+                       class="btn">
+
+                        + Get New Ticket
+
+                    </a>
+
+                </div>
+
+
+                <!-- Ticket Display -->
+                <div class="digital-ticket-wrapper">
+
+
+                    <!-- No Active Ticket -->
+                    <div class="ticket-empty hidden"
+                         id="emptyTicket">
+
+                        <div class="empty-ticket-icon">
+                            <span>🎫</span>
+                        </div>
+
+                        <h2>No Active Ticket</h2>
+
+                        <p>
+                            You have not created a digital ticket yet.
+                            Select an Airtel service centre to get started.
+                        </p>
+
+                        <a href="{% url 'get_ticket' %}" class="btn">
+                            Get a Ticket
+                        </a>
+
+                    </div>
+
+
+                    <!-- Active Ticket -->
+                    <div class="digital-ticket-card hidden"
+                         id="activeTicket">
+
+
+                        <!-- Ticket Header -->
+                        <div class="digital-ticket-header">
+
+                            <div>
+
+                                <div class="digital-ticket-logo">
+                                    MY<span>TURN</span>
+                                </div>
+
+                                <span class="ticket-label">
+                                    DIGITAL SERVICE TICKET
+                                </span>
+
+                            </div>
+
+                            <div class="ticket-status-badge"
+                                 id="ticketStatus">
+
+                                WAITING
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Ticket Main Information -->
+                        <div class="ticket-main-content">
+
+                            <div class="ticket-welcome">
+
+                                <span>YOUR TICKET NUMBER</span>
+
+                                <h1 id="ticketNumber">
+                                    ---
+                                </h1>
+
+                                <p>
+                                    Please keep this number for your visit.
+                                </p>
+
+                            </div>
+
+
+                            <!-- Service Information -->
+                            <div class="ticket-service-info">
+
+                                <div class="ticket-info-icon">
+                                    ✓
+                                </div>
+
+                                <div>
+
+                                    <span>Requested Service</span>
+
+                                    <h3 id="ticketService">
+                                        Service Name
+                                    </h3>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Ticket Details -->
+                        <div class="ticket-details">
+
+                            <h3>Ticket Information</h3>
+
+                            <div class="ticket-detail-grid">
+
+                                <div class="ticket-detail-item">
+
+                                    <span>Service Centre</span>
+
+                                    <strong id="ticketCentre">
+                                        ---
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="ticket-detail-item">
+
+                                    <span>Centre Location</span>
+
+                                    <strong id="ticketLocation">
+                                        ---
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="ticket-detail-item">
+
+                                    <span>People Ahead</span>
+
+                                    <strong id="ticketPeople">
+                                        ---
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="ticket-detail-item">
+
+                                    <span>Estimated Waiting Time</span>
+
+                                    <strong id="ticketWaiting">
+                                        ---
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="ticket-detail-item">
+
+                                    <span>Date Issued</span>
+
+                                    <strong id="ticketDate">
+                                        ---
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="ticket-detail-item">
+
+                                    <span>Ticket Status</span>
+
+                                    <strong id="ticketStatusText">
+                                        Waiting
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Ticket Notice -->
+                        <div class="ticket-important-notice">
+
+                            <div class="notice-symbol">
+                                i
+                            </div>
+
+                            <div>
+
+                                <strong>Important Information</strong>
+
+                                <p>
+                                    Present your ticket number to the
+                                    service representative when you arrive
+                                    at the selected Airtel service centre.
+                                    Keep your ticket available until
+                                    your service is completed.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Ticket Footer -->
+                        <div class="digital-ticket-footer">
+
+                            <div>
+
+                                <strong>MyTurn</strong>
+
+                                <p>
+                                    Airtel Digital Ticketing System
+                                </p>
+
+                            </div>
+
+                            <span>
+                                Academic Prototype
+                            </span>
+
+                        </div>
+
+
+                        <!-- Actions -->
+                        <div class="digital-ticket-actions no-print">
+
+                            <button
+                                class="btn"
+                                type="button"
+                                onclick="window.print()"
+                            >
+                                Print Ticket
+                            </button>
+
+                            <a href="{% url 'track_queue' %}"
+                               class="btn btn-outline">
+
+                                Track My Queue
+
+                            </a>
+
+                            <a href="{% url 'ticket_history' %}"
+                               class="btn btn-light">
+
+                                Ticket History
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Assistance -->
+                <div class="ticket-support">
+
+                    <div class="support-icon">
+                        ?
+                    </div>
+
+                    <div>
+
+                        <strong>Need assistance?</strong>
+
+                        <p>
+                            Visit our service centres page for more
+                            information about Airtel service locations.
+                        </p>
+
+                        <a href="{% url 'service_centres' %}">
+                            View Service Centres →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Footer -->
+            <footer class="footer">
+
+                MyTurn – Academic Prototype |
+                Airtel Digital Ticketing System
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- Application JavaScript -->
+    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
+
+
+    <!-- Digital Ticket Functionality -->
+    <script>
+
+        const ticket = currentTicket();
+
+        const emptyTicket = document.getElementById(
+            'emptyTicket'
+        );
+
+        const activeTicket = document.getElementById(
+            'activeTicket'
+        );
+
+
+        // Safely display a value
+        function displayValue(value, fallback = 'Not available') {
+
+            return value !== undefined &&
+                   value !== null &&
+                   value !== ''
+                ? value
+                : fallback;
+
+        }
+
+
+        // Check for an active ticket
+        if (!ticket) {
+
+            emptyTicket.classList.remove('hidden');
+
+        }
+
+        else {
+
+            activeTicket.classList.remove('hidden');
+
+
+            // Ticket Number
+            document.getElementById(
+                'ticketNumber'
+            ).textContent = displayValue(
+                ticket.ticketNumber
+            );
+
+
+            // Service
+            document.getElementById(
+                'ticketService'
+            ).textContent = displayValue(
+                ticket.service
+            );
+
+
+            // Centre
+            document.getElementById(
+                'ticketCentre'
+            ).textContent = displayValue(
+                ticket.centre
+            );
+
+
+            // Location
+            document.getElementById(
+                'ticketLocation'
+            ).textContent = displayValue(
+                ticket.area
+            );
+
+
+            // People Waiting
+            document.getElementById(
+                'ticketPeople'
+            ).textContent = displayValue(
+                ticket.peopleWaiting
+            );
+
+
+            // Estimated Waiting Time
+            document.getElementById(
+                'ticketWaiting'
+            ).textContent =
+                displayValue(ticket.waitingTime) + ' minutes';
+
+
+            // Date
+            document.getElementById(
+                'ticketDate'
+            ).textContent = displayValue(
+                ticket.date
+            );
+
+
+            // Status
+            const status = displayValue(
+                ticket.status,
+                'Waiting'
+            );
+
+            document.getElementById(
+                'ticketStatusText'
+            ).textContent = status;
+
+            const statusBadge = document.getElementById(
+                'ticketStatus'
+            );
+
+            statusBadge.textContent = status.toUpperCase();
+
+            statusBadge.classList.add(
+                'status-' + status.toLowerCase().replace(/\s+/g, '-')
+            );
+
+        }
+
+
+        // Mobile Sidebar
+        const menuButton = document.getElementById(
+            'menuButton'
+        );
+
+        const sidebar = document.getElementById(
+            'sidebar'
+        );
+
+        if (menuButton && sidebar) {
+
+            menuButton.addEventListener('click', function() {
+
+                sidebar.classList.toggle('open');
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>

@@ -1,30 +1,675 @@
+{% load static %}
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Track Queue | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Track Queue</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
-<div class="page-heading"><div><h1>Track Your Queue</h1><p>Follow your current position in the sample queue.</p></div><button class="btn" id="refreshQueue">Refresh Queue</button></div>
-<div id="queueDisplay"></div>
-</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>function renderQueue() {
-    const t=currentTicket(),
-    box=document.getElementById('queueDisplay');
-    if(!t) {
-        box.innerHTML='<div class="empty"><h3>No active ticket</h3><p>Create a ticket to track your queue.</p><a class="btn" style="margin-top:15px" href="get-ticket.html">Get a Ticket</a></div>';
-        document.getElementById('refreshQueue').disabled=true;
-        return
-    }
-    document.getElementById('refreshQueue').disabled=t.peopleWaiting<=0;
-    const total=t.initialPeopleWaiting||t.peopleWaiting;
-    const progress=total===0?100:Math.round((1-t.peopleWaiting/total)*100);
-    box.innerHTML=`<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><span class="eyebrow">YOUR TICKET</span><h2 style="font-size:32px;color:var(--red)">${t.ticketNumber}</h2><p>${t.service} · ${t.centre}</p></div><span class="status ${t.peopleWaiting===0?'available':'waiting'}">${t.peopleWaiting===0?'Your turn':'Waiting'}</span></div><div class="grid-3" style="margin:25px 0"><div class="stat-card"><div><strong>${t.peopleWaiting}</strong><small>People ahead</small></div></div><div class="stat-card"><div><strong>${t.waitingTime} min</strong><small>Estimated wait</small></div></div><div class="stat-card"><div><strong>${t.peopleWaiting===0?'Now':'In queue'}</strong><small>Queue status</small></div></div></div><h3>Queue progress</h3><div class="progress" style="margin:12px 0"><span style="width:${progress}%"></span></div><p class="muted">${progress}% simulated progress</p><div class="notice">Demo only: pressing Refresh Queue simulates one person being served and reduces the estimated wait by 4 minutes. This is not live queue information.</div></div>`
-}
-document.getElementById('refreshQueue').onclick=()=> {
-    const t=currentTicket();
-    if(!t||t.peopleWaiting<=0)return;
-    t.peopleWaiting=Math.max(0,t.peopleWaiting-1);
-    t.waitingTime=Math.max(0,t.waitingTime-4);
-    save('myTurnTicket',t);
-    addNotification('Queue position updated',`${t.ticketNumber}: ${t.peopleWaiting} people ahead.`);
-    renderQueue()
-}
-;
-renderQueue();
-</script></body></html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Track Queue | MyTurn</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <nav class="side-nav">
+
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'get_ticket' %}">
+                    Get a Ticket
+                </a>
+
+                <a href="{% url 'digital_ticket' %}">
+                    My Ticket
+                </a>
+
+                <a href="{% url 'track_queue' %}" class="active">
+                    Track Queue
+                </a>
+
+                <a href="{% url 'ticket_history' %}">
+                    Ticket History
+                </a>
+
+                <a href="{% url 'notifications' %}">
+                    Notifications
+                </a>
+
+                <a href="{% url 'service_centres' %}">
+                    Service Centres
+                </a>
+
+            </nav>
+
+            <div class="side-bottom">
+
+                <a href="{% url 'logout' %}">
+                    Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main">
+
+
+            <!-- Header -->
+            <header class="app-header">
+
+                <div class="queue-header-left">
+
+                    <button
+                        class="menu-btn"
+                        id="menuButton"
+                        type="button"
+                    >
+                        ☰
+                    </button>
+
+                    <div>
+
+                        <h2>Track Queue</h2>
+
+                        <span class="tag">
+                            MyTurn Customer Portal
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- User Profile -->
+                <div class="profile">
+
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="profile-text">
+
+                        <strong>
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </strong>
+
+                        <br>
+
+                        <span class="tag">
+                            Customer
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- Page Content -->
+            <section class="page">
+
+
+                <!-- Page Heading -->
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>Track Your Queue</h1>
+
+                        <p>
+                            Monitor your ticket position and estimated
+                            waiting time at your selected Airtel
+                            service centre.
+                        </p>
+
+                    </div>
+
+                    <button
+                        class="btn"
+                        id="refreshQueue"
+                        type="button"
+                    >
+                        ↻ Refresh Queue
+                    </button>
+
+                </div>
+
+
+                <!-- Queue Display -->
+                <div id="queueDisplay"></div>
+
+
+                <!-- Queue Information -->
+                <div class="queue-information">
+
+                    <div class="queue-information-icon">
+                        i
+                    </div>
+
+                    <div>
+
+                        <strong>About Queue Tracking</strong>
+
+                        <p>
+                            Keep checking your queue position so you
+                            know when your service is approaching.
+                            Please remain available when your ticket
+                            is called.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Quick Navigation -->
+                <div class="queue-quick-links">
+
+                    <a href="{% url 'digital_ticket' %}"
+                       class="queue-link-card">
+
+                        <div class="queue-link-icon">
+                            🎫
+                        </div>
+
+                        <div>
+
+                            <strong>My Digital Ticket</strong>
+
+                            <p>
+                                View your ticket information.
+                            </p>
+
+                        </div>
+
+                        <span>→</span>
+
+                    </a>
+
+
+                    <a href="{% url 'ticket_history' %}"
+                       class="queue-link-card">
+
+                        <div class="queue-link-icon">
+                            📋
+                        </div>
+
+                        <div>
+
+                            <strong>Ticket History</strong>
+
+                            <p>
+                                Review your previous tickets.
+                            </p>
+
+                        </div>
+
+                        <span>→</span>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- Footer -->
+            <footer class="footer">
+
+                MyTurn – Academic Prototype |
+                Airtel Digital Ticketing System
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- Application JavaScript -->
+    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
+
+
+    <!-- Queue Tracking Functionality -->
+    <script>
+
+        const queueDisplay = document.getElementById(
+            'queueDisplay'
+        );
+
+        const refreshQueueButton = document.getElementById(
+            'refreshQueue'
+        );
+
+
+        // Safely display text
+        function escapeHTML(value) {
+
+            return String(value ?? '').replace(
+                /[&<>"']/g,
+                function(character) {
+
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#039;'
+                    }[character];
+
+                }
+            );
+
+        }
+
+
+        // Render Queue Information
+        function renderQueue() {
+
+            const ticket = currentTicket();
+
+
+            // No Active Ticket
+            if (!ticket) {
+
+                queueDisplay.innerHTML = `
+
+                    <div class="queue-empty">
+
+                        <div class="queue-empty-icon">
+                            🎫
+                        </div>
+
+                        <h2>No Active Ticket</h2>
+
+                        <p>
+                            You do not have an active ticket to track.
+                            Create a ticket to join an Airtel service
+                            centre queue.
+                        </p>
+
+                        <a href="{% url 'get_ticket' %}"
+                           class="btn">
+
+                            Get a Ticket
+
+                        </a>
+
+                    </div>
+
+                `;
+
+                refreshQueueButton.disabled = true;
+
+                return;
+
+            }
+
+
+            // Queue Calculations
+            const peopleAhead = Math.max(
+                0,
+                Number(ticket.peopleWaiting) || 0
+            );
+
+            const totalPeople = Math.max(
+                0,
+                Number(
+                    ticket.initialPeopleWaiting ?? peopleAhead
+                ) || 0
+            );
+
+            const progress = totalPeople === 0
+                ? 100
+                : Math.min(
+                    100,
+                    Math.round(
+                        (1 - peopleAhead / totalPeople) * 100
+                    )
+                );
+
+
+            const waitingTime = Math.max(
+                0,
+                Number(ticket.waitingTime) || 0
+            );
+
+
+            const yourTurn = peopleAhead === 0;
+
+            const statusText = yourTurn
+                ? 'Your Turn'
+                : 'Waiting';
+
+
+            const statusClass = yourTurn
+                ? 'available'
+                : 'waiting';
+
+
+            // Update Refresh Button
+            refreshQueueButton.disabled = yourTurn;
+
+
+            // Display Queue Dashboard
+            queueDisplay.innerHTML = `
+
+                <div class="queue-dashboard">
+
+
+                    <!-- Ticket Heading -->
+                    <div class="queue-ticket-heading">
+
+                        <div>
+
+                            <span class="eyebrow">
+                                YOUR ACTIVE TICKET
+                            </span>
+
+                            <h2>
+                                ${escapeHTML(ticket.ticketNumber)}
+                            </h2>
+
+                            <p>
+                                ${escapeHTML(ticket.service)}
+                            </p>
+
+                            <span class="queue-centre-name">
+                                ${escapeHTML(ticket.centre)}
+                            </span>
+
+                        </div>
+
+                        <span class="status ${statusClass}">
+                            ${statusText}
+                        </span>
+
+                    </div>
+
+
+                    <!-- Queue Statistics -->
+                    <div class="queue-statistics">
+
+
+                        <div class="queue-stat-card">
+
+                            <div class="queue-stat-icon">
+                                👥
+                            </div>
+
+                            <strong>
+                                ${peopleAhead}
+                            </strong>
+
+                            <span>
+                                People Ahead
+                            </span>
+
+                        </div>
+
+
+                        <div class="queue-stat-card">
+
+                            <div class="queue-stat-icon">
+                                ⏱
+                            </div>
+
+                            <strong>
+                                ${waitingTime} min
+                            </strong>
+
+                            <span>
+                                Estimated Wait
+                            </span>
+
+                        </div>
+
+
+                        <div class="queue-stat-card">
+
+                            <div class="queue-stat-icon">
+                                ${yourTurn ? '✓' : '🎫'}
+                            </div>
+
+                            <strong>
+                                ${statusText}
+                            </strong>
+
+                            <span>
+                                Queue Status
+                            </span>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- Queue Progress -->
+                    <div class="queue-progress-section">
+
+                        <div class="queue-progress-heading">
+
+                            <div>
+
+                                <h3>Queue Progress</h3>
+
+                                <p>
+                                    Follow your progress towards
+                                    receiving service.
+                                </p>
+
+                            </div>
+
+                            <strong>
+                                ${progress}%
+                            </strong>
+
+                        </div>
+
+
+                        <div class="queue-progress-track">
+
+                            <div
+                                class="queue-progress-fill"
+                                style="width: ${progress}%"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="queue-progress-labels">
+
+                            <span>Ticket Created</span>
+
+                            <span>
+                                ${yourTurn ? 'Your Turn' : 'Waiting'}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Queue Status Message -->
+                    <div class="queue-status-message">
+
+                        <div class="queue-message-icon">
+                            ${yourTurn ? '✓' : 'i'}
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                ${yourTurn
+                                    ? 'It is your turn!'
+                                    : 'Your ticket is in the queue'}
+                            </strong>
+
+                            <p>
+                                ${yourTurn
+                                    ? 'Please proceed to the service representative when called.'
+                                    : 'Please remain available and monitor your queue progress.'}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Queue Details -->
+                    <div class="queue-ticket-details">
+
+                        <h3>Ticket Details</h3>
+
+                        <div class="queue-detail-row">
+
+                            <span>Ticket Number</span>
+
+                            <strong>
+                                ${escapeHTML(ticket.ticketNumber)}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="queue-detail-row">
+
+                            <span>Requested Service</span>
+
+                            <strong>
+                                ${escapeHTML(ticket.service)}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="queue-detail-row">
+
+                            <span>Service Centre</span>
+
+                            <strong>
+                                ${escapeHTML(ticket.centre)}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="queue-detail-row">
+
+                            <span>Date Issued</span>
+
+                            <strong>
+                                ${escapeHTML(ticket.date || 'Not available')}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Actions -->
+                    <div class="queue-actions">
+
+                        <a
+                            href="{% url 'digital_ticket' %}"
+                            class="btn"
+                        >
+                            View Digital Ticket
+                        </a>
+
+                        <a
+                            href="{% url 'get_ticket' %}"
+                            class="btn btn-outline"
+                        >
+                            Get Another Ticket
+                        </a>
+
+                    </div>
+
+
+                </div>
+
+            `;
+
+        }
+
+
+        // Simulate Queue Refresh
+        refreshQueueButton.addEventListener(
+            'click',
+            function() {
+
+                const ticket = currentTicket();
+
+                if (!ticket || ticket.peopleWaiting <= 0) {
+                    return;
+                }
+
+
+                // Simulate one customer being served
+                ticket.peopleWaiting = Math.max(
+                    0,
+                    Number(ticket.peopleWaiting) - 1
+                );
+
+
+                // Simulate waiting time reduction
+                ticket.waitingTime = Math.max(
+                    0,
+                    Number(ticket.waitingTime) - 4
+                );
+
+
+                // Save Updated Ticket
+                save('myTurnTicket', ticket);
+
+
+                // Create Notification
+                addNotification(
+                    'Queue position updated',
+                    `${ticket.ticketNumber}: ${ticket.peopleWaiting} people ahead.`
+                );
+
+
+                // Refresh Display
+                renderQueue();
+
+            }
+        );
+
+
+        // Initial Display
+        renderQueue();
+
+
+    </script>
+
+</body>
+
+</html>

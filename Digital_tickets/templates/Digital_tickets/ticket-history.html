@@ -1,23 +1,745 @@
+{% load static %}
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ticket History | MyTurn</title><link rel="stylesheet" href="css/style.css"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="logo">MY<span>TURN</span></div><nav class="side-nav"><a href="dashboard.html">Dashboard</a><a href="get-ticket.html">Get a Ticket</a><a href="digital-ticket.html">My Ticket</a><a href="track-queue.html">Track Queue</a><a href="ticket-history.html">Ticket History</a><a href="notifications.html">Notifications</a><a href="service-centres.html">Service Centres</a></nav><div class="side-bottom"><a href="login.html" data-logout>Logout</a></div></aside><main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:14px"><button class="menu-btn" id="menuButton">☰</button><div><h2>Ticket History</h2><span class="tag">MyTurn customer portal</span></div></div><div class="profile"><div class="avatar">C</div><div class="profile-text">Customer<br><span class="tag">MyTurn account</span></div></div></header><section class="page">
-<div class="page-heading"><div><h1>Ticket History</h1><p>Review tickets created in this browser.</p></div><button class="btn btn-outline" id="clearHistory">Clear History</button></div>
-<div id="historyTable"></div>
-</section><footer class="footer">MyTurn – Academic Prototype | Airtel Digital Ticketing System</footer></main></div><script src="js/app.js"></script><script>function renderHistory() {
-    const items=read('myTurnTicketHistory',[]);
-    const box=document.getElementById('historyTable');
-    if(!items.length) {
-        box.innerHTML='<div class="empty">No ticket history yet. Your created tickets will appear here.</div>';
-        return
-    }
-    box.innerHTML='<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Service</th><th>Centre</th><th>Date</th><th>Status</th></tr></thead><tbody>'+items.map(t=>`<tr><td><strong>${t.ticketNumber}</strong></td><td>${t.service}</td><td>${t.centre}</td><td>${t.date}</td><td><span class="status ${t.status==='Completed'?'completed':'waiting'}">${t.status}</span></td></tr>`).join('')+'</tbody></table></div>'
-}
-document.getElementById('clearHistory').onclick=()=> {
-    if(confirm('Clear all saved ticket history?')) {
-        save('myTurnTicketHistory',[]);
-        renderHistory()
-    }
-}
-;
-renderHistory();
-</script></body></html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ticket History | MyTurn</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/style.css' %}">
+
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet"
+          href="{% static 'Digital_tickets/css/page.css' %}">
+
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+
+            <a class="logo" href="{% url 'home' %}">
+                MY<span>TURN</span>
+            </a>
+
+            <nav class="side-nav">
+
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'get_ticket' %}">
+                    Get a Ticket
+                </a>
+
+                <a href="{% url 'digital_ticket' %}">
+                    My Ticket
+                </a>
+
+                <a href="{% url 'track_queue' %}">
+                    Track Queue
+                </a>
+
+                <a href="{% url 'ticket_history' %}" class="active">
+                    Ticket History
+                </a>
+
+                <a href="{% url 'notifications' %}">
+                    Notifications
+                </a>
+
+                <a href="{% url 'service_centres' %}">
+                    Service Centres
+                </a>
+
+            </nav>
+
+            <div class="side-bottom">
+
+                <a href="{% url 'logout' %}">
+                    Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main">
+
+
+            <!-- Header -->
+            <header class="app-header">
+
+                <div class="history-header-left">
+
+                    <button
+                        class="menu-btn"
+                        id="menuButton"
+                        type="button"
+                    >
+                        ☰
+                    </button>
+
+                    <div>
+
+                        <h2>Ticket History</h2>
+
+                        <span class="tag">
+                            MyTurn Customer Portal
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Customer Profile -->
+                <div class="profile">
+
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="profile-text">
+
+                        <strong>
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </strong>
+
+                        <br>
+
+                        <span class="tag">
+                            Customer
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- Page Content -->
+            <section class="page">
+
+
+                <!-- Page Heading -->
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>Ticket History</h1>
+
+                        <p>
+                            Review and manage your previously generated
+                            MyTurn tickets.
+                        </p>
+
+                    </div>
+
+                    <button
+                        class="btn btn-outline"
+                        id="clearHistory"
+                        type="button"
+                    >
+                        Clear History
+                    </button>
+
+                </div>
+
+
+                <!-- Ticket Statistics -->
+                <div class="history-statistics">
+
+                    <div class="history-stat-card">
+
+                        <div class="history-stat-icon">
+                            🎫
+                        </div>
+
+                        <div>
+
+                            <strong id="totalTickets">0</strong>
+
+                            <span>Total Tickets</span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="history-stat-card">
+
+                        <div class="history-stat-icon waiting-icon">
+                            ⏳
+                        </div>
+
+                        <div>
+
+                            <strong id="waitingTickets">0</strong>
+
+                            <span>Waiting Tickets</span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="history-stat-card">
+
+                        <div class="history-stat-icon completed-icon">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <strong id="completedTickets">0</strong>
+
+                            <span>Completed Tickets</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- History Panel -->
+                <div class="history-panel">
+
+
+                    <!-- History Heading -->
+                    <div class="history-panel-heading">
+
+                        <div>
+
+                            <h3>My Previous Tickets</h3>
+
+                            <p>
+                                All tickets recorded in your browser.
+                            </p>
+
+                        </div>
+
+                        <span class="history-count"
+                              id="historyCount">
+                            0 Tickets
+                        </span>
+
+                    </div>
+
+
+                    <!-- Search and Filter -->
+                    <div class="history-toolbar">
+
+                        <div class="history-search">
+
+                            <span>⌕</span>
+
+                            <input
+                                type="search"
+                                id="historySearch"
+                                placeholder="Search ticket, service or centre..."
+                            >
+
+                        </div>
+
+
+                        <div class="history-filter">
+
+                            <select id="statusFilter">
+
+                                <option value="all">
+                                    All Statuses
+                                </option>
+
+                                <option value="waiting">
+                                    Waiting
+                                </option>
+
+                                <option value="called">
+                                    Called
+                                </option>
+
+                                <option value="in_service">
+                                    In Service
+                                </option>
+
+                                <option value="completed">
+                                    Completed
+                                </option>
+
+                                <option value="cancelled">
+                                    Cancelled
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Ticket History Table -->
+                    <div id="historyTable"></div>
+
+
+                </div>
+
+
+                <!-- Information -->
+                <div class="history-information">
+
+                    <div class="history-info-icon">
+                        i
+                    </div>
+
+                    <div>
+
+                        <strong>Ticket History Information</strong>
+
+                        <p>
+                            Your ticket history helps you review previous
+                            service requests, ticket numbers and service
+                            centre visits.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Quick Links -->
+                <div class="history-quick-links">
+
+                    <a href="{% url 'get_ticket' %}"
+                       class="btn">
+
+                        + Get a New Ticket
+
+                    </a>
+
+                    <a href="{% url 'digital_ticket' %}"
+                       class="btn btn-outline">
+
+                        View My Digital Ticket
+
+                    </a>
+
+                </div>
+
+
+            </section>
+
+
+            <!-- Footer -->
+            <footer class="footer">
+
+                MyTurn – Academic Prototype |
+                Airtel Digital Ticketing System
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- Application JavaScript -->
+    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
+
+
+    <!-- Ticket History Functionality -->
+    <script>
+
+        const historyTable = document.getElementById(
+            'historyTable'
+        );
+
+        const historySearch = document.getElementById(
+            'historySearch'
+        );
+
+        const statusFilter = document.getElementById(
+            'statusFilter'
+        );
+
+        const clearHistoryButton = document.getElementById(
+            'clearHistory'
+        );
+
+
+        // Escape HTML to safely display ticket information
+        function escapeHTML(value) {
+
+            return String(value ?? '').replace(
+                /[&<>"']/g,
+                function(character) {
+
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#039;'
+                    }[character];
+
+                }
+            );
+
+        }
+
+
+        // Get Ticket Status
+        function getStatusClass(status) {
+
+            const value = String(status || 'Waiting')
+                .toLowerCase()
+                .replace(/[\s-]+/g, '_');
+
+            const allowedStatuses = [
+                'waiting',
+                'called',
+                'in_service',
+                'completed',
+                'cancelled'
+            ];
+
+            return allowedStatuses.includes(value)
+                ? value
+                : 'waiting';
+
+        }
+
+
+        // Update Summary Statistics
+        function updateStatistics(items) {
+
+            const waiting = items.filter(function(ticket) {
+
+                return getStatusClass(ticket.status) === 'waiting';
+
+            }).length;
+
+
+            const completed = items.filter(function(ticket) {
+
+                return getStatusClass(ticket.status) === 'completed';
+
+            }).length;
+
+
+            document.getElementById(
+                'totalTickets'
+            ).textContent = items.length;
+
+
+            document.getElementById(
+                'waitingTickets'
+            ).textContent = waiting;
+
+
+            document.getElementById(
+                'completedTickets'
+            ).textContent = completed;
+
+
+            document.getElementById(
+                'historyCount'
+            ).textContent =
+                items.length + (items.length === 1 ? ' Ticket' : ' Tickets');
+
+
+            clearHistoryButton.disabled = items.length === 0;
+
+        }
+
+
+        // Render Ticket History
+        function renderHistory() {
+
+            const items = read(
+                'myTurnTicketHistory',
+                []
+            );
+
+            const tickets = Array.isArray(items) ? items : [];
+
+
+            // Update Statistics
+            updateStatistics(tickets);
+
+
+            // Get Search and Filter Values
+            const searchValue = historySearch.value
+                .trim()
+                .toLowerCase();
+
+            const selectedStatus = statusFilter.value;
+
+
+            // Filter Tickets
+            const filteredTickets = tickets.filter(
+                function(ticket) {
+
+                    const ticketNumber = String(
+                        ticket.ticketNumber || ''
+                    ).toLowerCase();
+
+                    const service = String(
+                        ticket.service || ''
+                    ).toLowerCase();
+
+                    const centre = String(
+                        ticket.centre || ''
+                    ).toLowerCase();
+
+
+                    const matchesSearch =
+                        ticketNumber.includes(searchValue) ||
+                        service.includes(searchValue) ||
+                        centre.includes(searchValue);
+
+
+                    const matchesStatus =
+                        selectedStatus === 'all' ||
+                        getStatusClass(ticket.status) === selectedStatus;
+
+
+                    return matchesSearch && matchesStatus;
+
+                }
+            );
+
+
+            // No Tickets
+            if (tickets.length === 0) {
+
+                historyTable.innerHTML = `
+
+                    <div class="history-empty">
+
+                        <div class="history-empty-icon">
+                            🎫
+                        </div>
+
+                        <h3>No Ticket History Yet</h3>
+
+                        <p>
+                            You have not created any tickets yet.
+                            Your generated tickets will appear here.
+                        </p>
+
+                        <a href="{% url 'get_ticket' %}"
+                           class="btn">
+
+                            Get Your First Ticket
+
+                        </a>
+
+                    </div>
+
+                `;
+
+                return;
+
+            }
+
+
+            // No Search Results
+            if (filteredTickets.length === 0) {
+
+                historyTable.innerHTML = `
+
+                    <div class="history-no-results">
+
+                        <h3>No Matching Tickets</h3>
+
+                        <p>
+                            Try another search term or select a different status.
+                        </p>
+
+                    </div>
+
+                `;
+
+                return;
+
+            }
+
+
+            // Build History Table
+            const rows = filteredTickets.map(
+                function(ticket) {
+
+                    const statusClass = getStatusClass(
+                        ticket.status
+                    );
+
+                    const statusLabel = escapeHTML(
+                        ticket.status || 'Waiting'
+                    );
+
+
+                    return `
+
+                        <tr>
+
+                            <td>
+
+                                <strong class="history-ticket-number">
+                                    ${escapeHTML(ticket.ticketNumber)}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+                                ${escapeHTML(ticket.service)}
+                            </td>
+
+
+                            <td>
+                                ${escapeHTML(ticket.centre)}
+                            </td>
+
+
+                            <td>
+                                ${escapeHTML(ticket.date || 'Not available')}
+                            </td>
+
+
+                            <td>
+
+                                <span class="history-status ${statusClass}">
+                                    ${statusLabel}
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                }
+            ).join('');
+
+
+            historyTable.innerHTML = `
+
+                <div class="table-wrap history-table-wrap">
+
+                    <table class="history-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Ticket Number</th>
+
+                                <th>Service</th>
+
+                                <th>Service Centre</th>
+
+                                <th>Date Issued</th>
+
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            ${rows}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            `;
+
+        }
+
+
+        // Search Tickets
+        historySearch.addEventListener(
+            'input',
+            renderHistory
+        );
+
+
+        // Filter Tickets
+        statusFilter.addEventListener(
+            'change',
+            renderHistory
+        );
+
+
+        // Clear Ticket History
+        clearHistoryButton.addEventListener(
+            'click',
+            function() {
+
+                const confirmed = confirm(
+                    'Are you sure you want to clear all saved ticket history?'
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+
+                save('myTurnTicketHistory', []);
+
+                renderHistory();
+
+            }
+        );
+
+
+        // Mobile Sidebar
+        const menuButton = document.getElementById(
+            'menuButton'
+        );
+
+        const sidebar = document.getElementById(
+            'sidebar'
+        );
+
+        if (menuButton && sidebar) {
+
+            menuButton.addEventListener(
+                'click',
+                function() {
+
+                    sidebar.classList.toggle('open');
+
+                }
+            );
+
+        }
+
+
+        // Initial Display
+        renderHistory();
+
+    </script>
+
+</body>
+
+</html>
