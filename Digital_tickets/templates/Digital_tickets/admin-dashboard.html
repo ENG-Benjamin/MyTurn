@@ -42,6 +42,10 @@
                     Service Centres
                 </a>
 
+                <a href="{% url 'admin_reports' %}">
+                    Reports and Activity
+                </a>
+
                 <a href="{% url 'notifications' %}">
                     Notifications
                 </a>
@@ -54,7 +58,7 @@
                     Django Administration
                 </a>
 
-                <a href="{% url 'logout' %}">
+                <a href="{% url 'logout' %}" data-logout>
                     Logout
                 </a>
 
@@ -116,7 +120,7 @@
                         <div class="icon-box">👥</div>
 
                         <div>
-                            <strong>—</strong>
+                            <strong>{{ stats.users }}</strong>
                             <small>Registered Users</small>
                         </div>
 
@@ -128,7 +132,7 @@
                         <div class="icon-box">🏢</div>
 
                         <div>
-                            <strong>—</strong>
+                            <strong>{{ stats.centres }}</strong>
                             <small>Service Centres</small>
                         </div>
 
@@ -140,7 +144,7 @@
                         <div class="icon-box">🎫</div>
 
                         <div>
-                            <strong>—</strong>
+                            <strong>{{ stats.tickets }}</strong>
                             <small>Total Tickets</small>
                         </div>
 
@@ -206,6 +210,8 @@
 
     </div>
 
+    {% include 'Digital_tickets/logout-form.html' %}
+    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 </body>
 
 </html>

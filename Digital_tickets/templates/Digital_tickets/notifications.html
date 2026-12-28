@@ -61,11 +61,14 @@
                     Service Centres
                 </a>
 
+                <a href="{% url 'services' %}">Browse Services</a>
+                <a href="{% url 'profile' %}">My Profile</a>
+
             </nav>
 
             <div class="side-bottom">
 
-                <a href="{% url 'logout' %}">
+                <a href="{% url 'logout' %}" data-logout>
                     Logout
                 </a>
 
@@ -386,7 +389,11 @@
     </div>
 
 
+    {{ notification_data|json_script:"notification-data" }}
+    <script>window.MYTURN_NOTIFICATIONS = JSON.parse(document.getElementById('notification-data').textContent);</script>
+    <form id="notificationActionForm" method="post" action="{% url 'notifications' %}" hidden>{% csrf_token %}<input type="hidden" name="action"><input type="hidden" name="notification_id"></form>
     <!-- Application JavaScript -->
+    {% include 'Digital_tickets/logout-form.html' %}
     <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 
 
@@ -414,22 +421,6 @@
         const clearAllButton = document.getElementById(
             'clearNotifications'
         );
-
-
-        // Create Welcome Notification
-        if (!localStorage.getItem('myTurnNotifications')) {
-
-            save('myTurnNotifications', [
-                {
-                    id: 1,
-                    title: 'Welcome to MyTurn',
-                    message: 'You can now explore the digital ticketing prototype.',
-                    date: new Date().toLocaleString(),
-                    read: false
-                }
-            ]);
-
-        }
 
 
         // Escape HTML
@@ -682,16 +673,10 @@
                     );
 
                     if (notification && !notification.read) {
-
-                        notification.read = true;
-
-                        save(
-                            'myTurnNotifications',
-                            notifications
-                        );
-
-                        renderNotifications();
-
+                        const form = document.getElementById('notificationActionForm');
+                        form.elements.action.value = 'mark_one';
+                        form.elements.notification_id.value = notification.id;
+                        form.requestSubmit();
                     }
 
                 });
@@ -720,24 +705,9 @@
             'click',
             function() {
 
-                const notifications = getNotifications().map(
-                    function(notification) {
-
-                        return {
-                            ...notification,
-                            read: true
-                        };
-
-                    }
-                );
-
-
-                save(
-                    'myTurnNotifications',
-                    notifications
-                );
-
-                renderNotifications();
+                const form = document.getElementById('notificationActionForm');
+                form.elements.action.value = 'mark_read';
+                form.requestSubmit();
 
             }
         );
@@ -757,12 +727,9 @@
                 }
 
 
-                save(
-                    'myTurnNotifications',
-                    []
-                );
-
-                renderNotifications();
+                const form = document.getElementById('notificationActionForm');
+                form.elements.action.value = 'clear';
+                form.requestSubmit();
 
             }
         );
@@ -798,4 +765,4 @@
 
 </body>
 
-</html> 
+</html>

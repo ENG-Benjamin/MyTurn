@@ -1,0 +1,134 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Browse Services | MyTurn</title>
+
+    <link rel="stylesheet" href="{% static 'Digital_tickets/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'Digital_tickets/css/page.css' %}">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <a class="logo" href="{% url 'home' %}">
+            MY<span>TURN</span>
+        </a>
+
+        <nav class="side-nav">
+            <a href="{% url 'home' %}">Home</a>
+
+            <a class="active" href="{% url 'services' %}">
+                Browse Services
+            </a>
+
+            <a href="{% url 'service_centres' %}">
+                Service Centres
+            </a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'profile' %}">My Profile</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+            {% endif %}
+        </nav>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+        <header class="app-header">
+            <h2>Browse Services</h2>
+        </header>
+
+        <section class="page">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Available Services</h1>
+                    <p>
+                        Find a service and an active centre that provides it.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <form class="search-row" method="get">
+
+                <input
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ query|default:'' }}"
+                    placeholder="Search services..."
+                    aria-label="Search available services"
+                >
+
+                <button class="btn" type="submit">
+                    Search
+                </button>
+
+            </form>
+
+            <!-- Services -->
+            <div class="cards">
+
+                {% for service in services %}
+
+                    <a class="card"
+                       href="{% url 'service_detail' service.pk %}">
+
+                        <h3>{{ service.name }}</h3>
+
+                        <p>
+                            {{ service.description|default:'Service available at selected centres.' }}
+                        </p>
+
+                        <p>
+                            {{ service.estimated_minutes }}
+                            min typical service time
+                        </p>
+
+                        <span class="btn">
+                            View centres
+                        </span>
+
+                    </a>
+
+                {% empty %}
+
+                    <div class="empty">
+                        <h3>No services found</h3>
+                        <p>
+                            There are currently no matching active services.
+                            Try another search.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            MyTurn
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

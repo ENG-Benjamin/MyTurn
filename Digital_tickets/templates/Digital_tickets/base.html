@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#c8102e"><title>{% block title %}MyTurn{% endblock %} | MyTurn</title>
+  <link rel="stylesheet" href="{% static 'Digital_tickets/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'Digital_tickets/css/page.css' %}">
+  <style>
+    .content-wrap{max-width:1100px;margin:0 auto;padding:32px 22px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 5vw;background:#fff;border-bottom:1px solid #e8e8e8}.topbar nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.topbar a{color:#292929;text-decoration:none}.topbar .logo{font-size:21px;font-weight:800;color:#c8102e}.topbar form{display:inline}.topbar button,.button{display:inline-block;border:0;border-radius:7px;background:#c8102e;color:#fff!important;padding:10px 16px;cursor:pointer;text-decoration:none;font:inherit}.button.secondary{background:#eee;color:#222!important}.messages{max-width:1100px;margin:15px auto;padding:0 22px}.message{padding:12px 16px;margin:8px 0;border-radius:7px;background:#fff3cd}.message.success{background:#d1e7dd}.message.error{background:#f8d7da}.panel{background:#fff;padding:20px;border-radius:10px;margin:16px 0;box-shadow:0 1px 8px #0000000b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.field{margin:14px 0}.field label{display:block;font-weight:600;margin-bottom:6px}.field input,.field select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #bbb;border-radius:6px}.field .helptext{display:block;color:#666;font-size:.88em}.errorlist{color:#a00}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:11px;border-bottom:1px solid #eee}footer{text-align:center;color:#666;padding:28px}.status{font-weight:600;text-transform:capitalize}.empty{padding:18px;color:#666}.inline-form{display:inline-block;margin:3px}.auth-box{max-width:480px;margin:32px auto}
+  </style>
+</head>
+<body>
+<header class="topbar"><a class="logo" href="{% url 'home' %}">MY<span>TURN</span></a>
+  <nav aria-label="Main navigation">
+    <a href="{% url 'service_centres' %}">Service centres</a>
+    {% if user.is_authenticated %}
+      {% if user.is_staff or user.is_superuser %}<a href="{% url 'admin_dashboard' %}">Admin dashboard</a>{% elif user.role == 'service_provider' %}<a href="{% url 'provider_dashboard' %}">Queue desk</a>{% else %}<a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'get_ticket' %}">Get a ticket</a><a href="{% url 'digital_ticket' %}">My ticket</a><a href="{% url 'ticket_history' %}">History</a><a href="{% url 'notifications' %}">Notifications</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+    {% else %}<a href="{% url 'login' %}">Sign in</a><a class="button" href="{% url 'signup' %}">Create account</a>{% endif %}
+  </nav>
+</header>
+{% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+<main class="content-wrap">{% block content %}{% endblock %}</main>
+<footer>MyTurn digital queue service</footer>
+</body></html>

@@ -61,13 +61,20 @@
                     Service Centres
                 </a>
 
+                <a href="{% url 'services' %}">Browse Services</a>
+                <a href="{% url 'profile' %}">My Profile</a>
+
             </nav>
 
             <div class="side-bottom">
 
-                <a href="{% url 'logout' %}">
+               <!-- <a href="{% url 'logout' %}" data-logout>
                     Logout
-                </a>
+                </a> -->
+                 <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn">Logout</button>
+                </form>
 
             </div>
 
@@ -251,7 +258,10 @@
     </div>
 
 
+    {{ ticket_data|json_script:"ticket-data" }}
+    <script>window.MYTURN_TICKET = JSON.parse(document.getElementById('ticket-data').textContent);</script>
     <!-- Application JavaScript -->
+    {% include 'Digital_tickets/logout-form.html' %}
     <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 
 
@@ -360,7 +370,7 @@
             );
 
 
-            const yourTurn = peopleAhead === 0;
+            const yourTurn = ['Called', 'In Service'].includes(ticket.status);
 
             const statusText = yourTurn
                 ? 'Your Turn'
@@ -620,45 +630,12 @@
         }
 
 
-        // Simulate Queue Refresh
+        // Reload the server-backed queue position
         refreshQueueButton.addEventListener(
             'click',
             function() {
 
-                const ticket = currentTicket();
-
-                if (!ticket || ticket.peopleWaiting <= 0) {
-                    return;
-                }
-
-
-                // Simulate one customer being served
-                ticket.peopleWaiting = Math.max(
-                    0,
-                    Number(ticket.peopleWaiting) - 1
-                );
-
-
-                // Simulate waiting time reduction
-                ticket.waitingTime = Math.max(
-                    0,
-                    Number(ticket.waitingTime) - 4
-                );
-
-
-                // Save Updated Ticket
-                save('myTurnTicket', ticket);
-
-
-                // Create Notification
-                addNotification(
-                    'Queue position updated',
-                    `${ticket.ticketNumber}: ${ticket.peopleWaiting} people ahead.`
-                );
-
-
-                // Refresh Display
-                renderQueue();
+                window.location.reload();
 
             }
         );

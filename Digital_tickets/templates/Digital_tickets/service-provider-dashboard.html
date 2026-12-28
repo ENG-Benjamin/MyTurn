@@ -34,19 +34,19 @@
                     Dashboard
                 </a>
 
-                <a href="{% url 'get_ticket' %}">
+                <a href="#queue-management">
                     Ticket Management
                 </a>
 
-                <a href="{% url 'track_queue' %}">
+                <a href="#queue-management">
                     Queue Management
                 </a>
 
-                <a href="{% url 'ticket_history' %}">
+                <a href="#queue-management">
                     Ticket History
                 </a>
 
-                <a href="{% url 'notifications' %}">
+                <a href="#queue-management">
                     Notifications
                 </a>
 
@@ -58,7 +58,7 @@
 
             <div class="side-bottom">
 
-                <a href="{% url 'logout' %}">
+                <a href="{% url 'logout' %}" data-logout>
                     Logout
                 </a>
 
@@ -122,7 +122,7 @@
                         <div class="icon-box">🎫</div>
 
                         <div>
-                            <strong>—</strong>
+                            <strong>{{ stats.today }}</strong>
                             <small>Tickets Today</small>
                         </div>
 
@@ -134,7 +134,7 @@
                         <div class="icon-box">⏳</div>
 
                         <div>
-                            <strong>—</strong>
+                            <strong>{{ stats.waiting }}</strong>
                             <small>Customers Waiting</small>
                         </div>
 
@@ -146,7 +146,7 @@
                         <div class="icon-box">✓</div>
 
                         <div>
-                            <strong>—</strong>
+                            <strong>{{ stats.completed }}</strong>
                             <small>Completed Services</small>
                         </div>
 
@@ -156,7 +156,7 @@
 
 
                 <!-- Queue Management -->
-                <div class="panel" style="margin-top: 22px;">
+                <div class="panel" id="queue-management" style="margin-top: 22px;">
 
                     <h3>Queue Management</h3>
 
@@ -167,20 +167,38 @@
 
                     </p>
 
-                    <div class="actions">
+                    {% for centre, tickets in queues %}
+                        <div class="panel">
+                            <h4>{{ centre.name }} — {{ centre.location }}</h4>
+                            <form method="post" action="{% url 'provider_dashboard' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="service_centre" value="{{ centre.pk }}">
+                                <input type="hidden" name="action" value="call_next">
+                                <button class="btn" type="submit">Call next waiting customer</button>
+                            </form>
+                            {% for ticket in tickets %}
+                                <p>{{ ticket.ticket_number }} — {{ ticket.service_requested }} — {{ ticket.customer.get_full_name|default:ticket.customer.username }} — {{ ticket.get_status_display }}</p>
+                                {% if ticket.assigned_provider_id == request.user.id and ticket.status == 'called' %}
+                                    <form class="actions" method="post" action="{% url 'provider_dashboard' %}">{% csrf_token %}<input type="hidden" name="service_centre" value="{{ centre.pk }}"><input type="hidden" name="ticket" value="{{ ticket.pk }}"><input type="hidden" name="action" value="start"><button class="btn btn-outline" type="submit">Start service</button></form>
+                                {% elif ticket.assigned_provider_id == request.user.id and ticket.status == 'in_service' %}
+                                    <form class="actions" method="post" action="{% url 'provider_dashboard' %}">{% csrf_token %}<input type="hidden" name="service_centre" value="{{ centre.pk }}"><input type="hidden" name="ticket" value="{{ ticket.pk }}"><input type="hidden" name="action" value="complete"><button class="btn btn-outline" type="submit">Complete service</button></form>
+                                {% endif %}
+                                {% if ticket.status == 'waiting' or ticket.assigned_provider_id == request.user.id and ticket.status == 'called' %}
+                                    <form class="actions" method="post" action="{% url 'provider_dashboard' %}">{% csrf_token %}<input type="hidden" name="service_centre" value="{{ centre.pk }}"><input type="hidden" name="ticket" value="{{ ticket.pk }}"><input type="hidden" name="action" value="skip"><button class="btn btn-light" type="submit">Skip / mark missed</button></form>
+                                {% endif %}
+                            {% empty %}<p>No active tickets at this centre.</p>{% endfor %}
+                        </div>
+                    {% empty %}
+                        <p>No centre is assigned to this account yet.</p>
+                    {% endfor %}
 
-                        <a href="{% url 'track_queue' %}"
-                           class="btn">
-                            View Queue
-                        </a>
+                </div>
 
-                        <a href="{% url 'get_ticket' %}"
-                           class="btn btn-outline">
-                            Ticket Management
-                        </a>
-
-                    </div>
-
+                <div class="panel" style="margin-top: 22px;">
+                    <h3>Recent Service Activity</h3>
+                    {% for event in recent_events %}
+                        <p>{{ event.created_at|date:'M j, H:i' }} — {{ event.ticket.ticket_number }} — {{ event.get_status_display }}{% if event.note %} ({{ event.note }}){% endif %}</p>
+                    {% empty %}<p>No service activity recorded yet.</p>{% endfor %}
                 </div>
 
 
@@ -212,6 +230,8 @@
 
     </div>
 
+    {% include 'Digital_tickets/logout-form.html' %}
+    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 </body>
 
 </html>

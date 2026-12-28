@@ -61,11 +61,14 @@
                     Service Centres
                 </a>
 
+                <a href="{% url 'services' %}">Browse Services</a>
+                <a href="{% url 'profile' %}">My Profile</a>
+
             </nav>
 
             <div class="side-bottom">
 
-                <a href="{% url 'logout' %}">
+                <a href="{% url 'logout' %}" data-logout>
                     Logout
                 </a>
 
@@ -227,7 +230,7 @@
                             <h3>My Previous Tickets</h3>
 
                             <p>
-                                All tickets recorded in your browser.
+                                Your bookings and tickets saved to your account.
                             </p>
 
                         </div>
@@ -282,6 +285,10 @@
 
                                 <option value="cancelled">
                                     Cancelled
+                                </option>
+
+                                <option value="skipped">
+                                    Skipped
                                 </option>
 
                             </select>
@@ -356,7 +363,11 @@
     </div>
 
 
+    {{ history_data|json_script:"history-data" }}
+    <script>window.MYTURN_HISTORY = JSON.parse(document.getElementById('history-data').textContent);</script>
+    <form id="clearHistoryForm" method="post" action="{% url 'ticket_history' %}" hidden>{% csrf_token %}<input type="hidden" name="action" value="clear_history"></form>
     <!-- Application JavaScript -->
+    {% include 'Digital_tickets/logout-form.html' %}
     <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 
 
@@ -413,7 +424,8 @@
                 'called',
                 'in_service',
                 'completed',
-                'cancelled'
+                'cancelled',
+                'skipped'
             ];
 
             return allowedStatuses.includes(value)
@@ -704,9 +716,7 @@
                 }
 
 
-                save('myTurnTicketHistory', []);
-
-                renderHistory();
+                document.getElementById('clearHistoryForm').requestSubmit();
 
             }
         );

@@ -61,11 +61,14 @@
                     Service Centres
                 </a>
 
+                <a href="{% url 'services' %}">Browse Services</a>
+                <a href="{% url 'profile' %}">My Profile</a>
+
             </nav>
 
             <div class="side-bottom">
 
-                <a href="{% url 'logout' %}">
+                <a href="{% url 'logout' %}" data-logout>
                     Logout
                 </a>
 
@@ -445,7 +448,10 @@
     </div>
 
 
+    {{ ticket_data|json_script:"ticket-data" }}
+    <script>window.MYTURN_TICKET = JSON.parse(document.getElementById('ticket-data').textContent);</script>
     <!-- Application JavaScript -->
+    {% include 'Digital_tickets/logout-form.html' %}
     <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 
 

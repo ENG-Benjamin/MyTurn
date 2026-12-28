@@ -59,11 +59,13 @@
                     Service Centres
                 </a>
 
+                <a href="{% url 'services' %}">Browse Services</a>
+
             </nav>
 
             <div class="side-bottom">
 
-                <a href="{% url 'login' %}" data-logout>
+                <a href="{% url 'logout' %}" data-logout>
                     Logout
                 </a>
 
@@ -128,7 +130,7 @@
                         <h1>Find a Service Centre</h1>
 
                         <p>
-                            Search centres and compare sample queue estimates.
+                            Search active centres and review their current queue estimates.
                         </p>
 
                     </div>
@@ -200,9 +202,9 @@
 
                         <div>
 
-                            <strong>15–40 min</strong>
+                            <strong>{% if average_wait != None %}{{ average_wait }} min{% else %}—{% endif %}</strong>
 
-                            <small>Sample waiting range</small>
+                            <small>Average estimated wait</small>
 
                         </div>
 
@@ -222,14 +224,13 @@
 
                     <p class="muted" style="margin-top: 8px;">
 
-                        Illustrative map placeholder. Verified addresses
-                        and an interactive map can be added in a future version.
+                        Centre locations and contact details are maintained by the service team.
 
                     </p>
 
                     <div class="empty" style="margin-top: 15px;">
 
-                        📍 Kigali, Rwanda — map integration not connected
+                        Use the address shown on each centre card to plan your visit.
 
                     </div>
 
@@ -239,8 +240,7 @@
                 <!-- Information Notice -->
                 <div class="notice">
 
-                    Centre information and queue figures are sample
-                    academic prototype data, not verified live Airtel information.
+                    Estimated waits use the current waiting count and the centre's configured average service time.
 
                 </div>
 
@@ -260,6 +260,9 @@
     </div>
 
 
+    {{ centre_data|json_script:"centre-data" }}
+    <script>window.MYTURN_CENTRES = JSON.parse(document.getElementById('centre-data').textContent);</script>
+    {% include 'Digital_tickets/logout-form.html' %}
     <!-- Main JavaScript -->
     <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 
@@ -354,9 +357,7 @@
                         x => x.id === Number(b.dataset.centre)
                     );
 
-                    save('selectedServiceCentre', c);
-
-                    window.location.href = "{% url 'get_ticket' %}";
+                    window.location.href = "{% url 'get_ticket' %}?centre=" + c.id;
 
                 });
 
