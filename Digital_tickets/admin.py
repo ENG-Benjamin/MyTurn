@@ -44,7 +44,15 @@ class CustomUserAdmin(UserAdmin):
         }),
     )
 
-    add_fieldsets = UserAdmin.add_fieldsets + (
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': (
+                'username',
+                'password1',
+                'password2',
+            ),
+        }),
         ('MyTurn Details', {
             'classes': ('wide',),
             'fields': (
@@ -52,8 +60,8 @@ class CustomUserAdmin(UserAdmin):
                 'last_name',
                 'email',
                 'phone_number',
-                'role'
-            )
+                'role',
+            ),
         }),
     )
 
@@ -158,18 +166,23 @@ class ServiceCentreServiceAdmin(admin.ModelAdmin):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ("id", "customer", "service", "service_centre", "status", "created_at")
+    list_display = ("id", "customer", "service",
+                    "service_centre", "status", "created_at")
     list_filter = ("status", "service_centre", "created_at")
-    search_fields = ("customer__username", "service__name", "service_centre__name")
-    readonly_fields = ("customer", "service", "service_centre", "created_at", "updated_at")
+    search_fields = ("customer__username", "service__name",
+                     "service_centre__name")
+    readonly_fields = ("customer", "service",
+                       "service_centre", "created_at", "updated_at")
 
 
 @admin.register(TicketStatusEvent)
 class TicketStatusEventAdmin(admin.ModelAdmin):
-    list_display = ("ticket", "previous_status", "status", "actor", "created_at")
+    list_display = ("ticket", "previous_status",
+                    "status", "actor", "created_at")
     list_filter = ("status", "created_at")
     search_fields = ("ticket__ticket_number", "actor__username", "note")
-    readonly_fields = ("ticket", "actor", "previous_status", "status", "note", "created_at")
+    readonly_fields = ("ticket", "actor", "previous_status",
+                       "status", "note", "created_at")
 
 
 @admin.register(Notification)

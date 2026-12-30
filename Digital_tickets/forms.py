@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import CustomUser, Service
+from .models import CustomUser, Service, ServiceCentre, ProviderAssignment
 
 
 class CustomerSignUpForm(UserCreationForm):
@@ -82,3 +82,94 @@ class ServiceAdminForm(forms.ModelForm):
     class Meta:
         model = Service
         fields = "__all__"
+
+
+
+
+class ServiceProviderCreationForm(UserCreationForm):
+    email = forms.EmailField()
+    phone_number = forms.CharField(max_length=20)
+
+    class Meta:
+        model = CustomUser
+        fields = (
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "phone_number",
+        )
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("This email address is already registered.")
+
+        return email
+
+    def clean_phone_number(self):
+        phone = self.cleaned_data["phone_number"].strip()
+
+        if CustomUser.objects.filter(phone_number=phone).exists():
+            raise forms.ValidationError("This phone number is already registered.")
+
+        return phone
+
+    def save(self, commit=True):
+        provider = super().save(commit=False)
+        provider.email = self.cleaned_data["email"]
+        provider.phone_number = self.cleaned_data["phone_number"]
+        provider.role = CustomUser.SERVICE_PROVIDER
+
+        if commit:
+            provider.save()
+
+        return provider
+
+
+class ProviderAssignmentForm(forms.ModelForm):
+    class Meta:
+        model = ProviderAssignment
+        fields = ("provider", "service_centre", "services", "is_active")
+        widgets = {
+            "services": forms.CheckboxSelectMultiple(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["provider"].queryset = CustomUser.objects.filter(
+            role=CustomUser.SERVICE_PROVIDER,
+            is_active=True,
+            is_staff=False,
+        )
+
+        self.fields["service_centre"].queryset = ServiceCentre.objects.filter(
+            is_active=True
+        )
+
+        self.fields["services"].queryset = Service.objects.filter(
+            is_active=True
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        provider = cleaned_data.get("provider")
+        centre = cleaned_data.get("service_centre")
+
+        if provider and centre:
+            existing = ProviderAssignment.objects.filter(
+                provider=provider,
+                service_centre=centre,
+            )
+
+            if self.instance.pk:
+                existing = existing.exclude(pk=self.instance.pk)
+
+            if existing.exists():
+                raise forms.ValidationError(
+                    "This provider is already assigned to this service centre."
+                )
+
+        return cleaned_data

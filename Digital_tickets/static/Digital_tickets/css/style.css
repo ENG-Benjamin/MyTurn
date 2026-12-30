@@ -526,6 +526,7 @@ label {
     margin-bottom: 22px
 }
 
+
 .role-row {
     display: flex;
     gap: 8px;
@@ -557,7 +558,7 @@ label {
 }
 
 .role-row button:focus-visible {
-    outline: 3px solid rgba(230, 0, 0, .3);
+    outline: 3px solid rgba(249, 7, 7, 0.3);
     outline-offset: 3px
 }
 
@@ -790,4 +791,45 @@ label {
         box-shadow: none
     }
 
+}
+
+/* Password Reset Navigation */
+
+.password-reset-page .topbar {
+    background: #ffffff;
+    padding: 18px 6%;
+    border-bottom: 2px solid var(--line);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.password-reset-page .topbar .logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.password-reset-page .topbar .logo span {
+    color: var(--red);
+}
+
+.password-reset-page .topbar nav {
+    gap: 25px;
+}
+
+.password-reset-page .topbar nav a {
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.password-reset-page .topbar nav a:hover {
+    color: var(--red);
+}
+
+.password-reset-page .topbar button,
+.password-reset-page .topbar .button {
+    background: var(--red);
+    color: white;
+    border-radius: 7px;
+    padding: 11px 19px;
 }

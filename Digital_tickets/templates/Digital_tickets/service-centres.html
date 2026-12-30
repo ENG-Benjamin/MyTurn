@@ -9,265 +9,138 @@
 
     <title>Service Centres | MyTurn</title>
 
-    <!-- Main CSS -->
-    <link rel="stylesheet"
-          href="{% static 'Digital_tickets/css/style.css' %}">
-
-    <!-- Page-specific CSS -->
-    <link rel="stylesheet"
-          href="{% static 'Digital_tickets/css/page.css' %}">
+    <link rel="stylesheet" href="{% static 'Digital_tickets/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'Digital_tickets/css/page.css' %}">
 </head>
 
 <body>
 
-    <div class="app-shell">
-
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
+    <!-- Public Navigation -->
+    <header class="topbar">
+        <div class="container nav">
 
             <a class="logo" href="{% url 'home' %}">
                 MY<span>TURN</span>
             </a>
 
-            <nav class="side-nav">
+            <nav class="navlinks">
 
-                <a href="{% url 'dashboard' %}">
-                    Dashboard
-                </a>
-
-                <a href="{% url 'get_ticket' %}">
-                    Get a Ticket
-                </a>
-
-                <a href="{% url 'digital_ticket' %}">
-                    My Ticket
-                </a>
-
-                <a href="{% url 'track_queue' %}">
-                    Track Queue
-                </a>
-
-                <a href="{% url 'ticket_history' %}">
-                    Ticket History
-                </a>
-
-                <a href="{% url 'notifications' %}">
-                    Notifications
-                </a>
-
-                <a href="{% url 'service_centres' %}">
-                    Service Centres
-                </a>
-
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'home' %}#how">How It Works</a>
+                <a href="{% url 'service_centres' %}">Service Centres</a>
                 <a href="{% url 'services' %}">Browse Services</a>
 
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    <a href="{% url 'logout' %}" data-logout>Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a class="btn" href="{% url 'signup' %}">Sign Up</a>
+                {% endif %}
+
             </nav>
+        </div>
+    </header>
 
-            <div class="side-bottom">
+    <!-- Main Content -->
+    <section class="section">
 
-                <a href="{% url 'logout' %}" data-logout>
-                    Logout
-                </a>
+        <div class="container">
+
+            <div class="section-title">
+                <h2>Find a Service Centre</h2>
+
+                <p class="muted">
+                    Search active centres and review their current queue estimates.
+                </p>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="search-row">
+
+                <input
+                    class="form-control"
+                    id="centreSearch"
+                    placeholder="Search by centre or area"
+                >
+
+                <select class="form-control filter-select" id="centreFilter">
+                    <option value="all">All centres</option>
+                    <option value="available">Available</option>
+                    <option value="busy">Busy</option>
+                </select>
 
             </div>
 
-        </aside>
+            <!-- Statistics -->
+            <div class="grid-3" style="margin-bottom: 20px;">
 
-
-        <!-- Main Content -->
-        <main class="main">
-
-            <!-- Header -->
-            <header class="app-header">
-
-                <div style="display: flex; align-items: center; gap: 14px;">
-
-                    <button class="menu-btn" id="menuButton">
-                        ☰
-                    </button>
-
+                <div class="stat-card">
                     <div>
-
-                        <h2>Service Centres</h2>
-
-                        <span class="tag">
-                            MyTurn customer portal
-                        </span>
-
+                        <strong id="totalCount">0</strong>
+                        <small>Total centres</small>
                     </div>
-
                 </div>
 
-
-                <div class="profile">
-
-                    <div class="avatar">
-                        C
-                    </div>
-
-                    <div class="profile-text">
-
-                        Customer<br>
-
-                        <span class="tag">
-                            MyTurn account
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </header>
-
-
-            <!-- Page Content -->
-            <section class="page">
-
-                <div class="page-heading">
-
+                <div class="stat-card">
                     <div>
-
-                        <h1>Find a Service Centre</h1>
-
-                        <p>
-                            Search active centres and review their current queue estimates.
-                        </p>
-
+                        <strong id="availableCount">0</strong>
+                        <small>Available</small>
                     </div>
-
                 </div>
 
-
-                <!-- Search and Filter -->
-                <div class="search-row">
-
-                    <input
-                        class="form-control"
-                        id="centreSearch"
-                        placeholder="Search by centre or area"
-                    >
-
-                    <select
-                        class="form-control filter-select"
-                        id="centreFilter"
-                    >
-
-                        <option value="all">
-                            All centres
-                        </option>
-
-                        <option value="available">
-                            Available
-                        </option>
-
-                        <option value="busy">
-                            Busy
-                        </option>
-
-                    </select>
-
+                <div class="stat-card">
+                    <div>
+                        <strong>
+                            {% if average_wait != None %}
+                                {{ average_wait }} min
+                            {% else %}
+                                —
+                            {% endif %}
+                        </strong>
+                        <small>Average estimated wait</small>
+                    </div>
                 </div>
 
+            </div>
 
-                <!-- Statistics -->
-                <div class="grid-3" style="margin-bottom: 20px;">
+            <!-- Centre Cards -->
+            <div id="centreList" class="grid-2"></div>
 
-                    <div class="stat-card">
+            <!-- Location Information -->
+            <div class="panel" style="margin-top: 22px;">
 
-                        <div>
+                <h3>Centre location overview</h3>
 
-                            <strong id="totalCount">3</strong>
+                <p class="muted" style="margin-top: 8px;">
+                    Centre locations and contact details are maintained by the service team.
+                </p>
 
-                            <small>Total centres</small>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="stat-card">
-
-                        <div>
-
-                            <strong id="availableCount">2</strong>
-
-                            <small>Available</small>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="stat-card">
-
-                        <div>
-
-                            <strong>{% if average_wait != None %}{{ average_wait }} min{% else %}—{% endif %}</strong>
-
-                            <small>Average estimated wait</small>
-
-                        </div>
-
-                    </div>
-
+                <div class="empty" style="margin-top: 15px;">
+                    Use the address shown on each centre card to plan your visit.
                 </div>
 
+            </div>
 
-                <!-- Service Centre List -->
-                <div id="centreList" class="grid-2"></div>
+            <div class="notice" style="margin-top: 20px;">
+                Estimated waits use the current waiting count and the centre's configured average service time.
+            </div>
 
+        </div>
 
-                <!-- Location Overview -->
-                <div class="panel" style="margin-top: 22px;">
+    </section>
 
-                    <h3>Centre location overview</h3>
-
-                    <p class="muted" style="margin-top: 8px;">
-
-                        Centre locations and contact details are maintained by the service team.
-
-                    </p>
-
-                    <div class="empty" style="margin-top: 15px;">
-
-                        Use the address shown on each centre card to plan your visit.
-
-                    </div>
-
-                </div>
-
-
-                <!-- Information Notice -->
-                <div class="notice">
-
-                    Estimated waits use the current waiting count and the centre's configured average service time.
-
-                </div>
-
-            </section>
-
-
-            <!-- Footer -->
-            <footer class="footer">
-
-        MyTurn | You can find the service centre near you.
-
-            </footer>
-
-        </main>
-
-    </div>
-
+    <!-- Footer -->
+    <footer class="footer">
+        MyTurn – Academic Prototype | Airtel Digital Ticketing System
+    </footer>
 
     {{ centre_data|json_script:"centre-data" }}
-    <script>window.MYTURN_CENTRES = JSON.parse(document.getElementById('centre-data').textContent);</script>
-    {% include 'Digital_tickets/logout-form.html' %}
-    <!-- Main JavaScript -->
-    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 
-
-    <!-- Service Centre JavaScript -->
     <script>
+        const CENTRES = JSON.parse(
+            document.getElementById('centre-data').textContent
+        );
 
         function showCentres() {
 
@@ -276,24 +149,20 @@
 
             const f = document.getElementById('centreFilter').value;
 
-            const list = CENTRES.filter(c =>
-
+            const filteredCentres = CENTRES.filter(c =>
                 (c.name + ' ' + c.area).toLowerCase().includes(q) &&
                 (f === 'all' || c.status === f)
-
             );
 
+            document.getElementById('centreList').innerHTML =
+                filteredCentres.length
 
-            document.getElementById('centreList').innerHTML = list.length
-
-                ? list.map(c => `
+                ? filteredCentres.map(c => `
 
                     <article class="centre-card">
 
                         <span class="status ${c.status}">
-
                             ${c.status === 'available' ? 'Available' : 'Busy'}
-
                         </span>
 
                         <h3>${c.name}</h3>
@@ -305,19 +174,13 @@
                         <div class="centre-stats">
 
                             <div>
-
                                 <strong>${c.waitingTime} min</strong>
-
                                 <small>Estimated wait</small>
-
                             </div>
 
                             <div>
-
                                 <strong>${c.peopleWaiting}</strong>
-
                                 <small>People waiting</small>
-
                             </div>
 
                         </div>
@@ -327,11 +190,7 @@
                             data-centre="${c.id}"
                             ${c.status === 'busy' ? 'disabled' : ''}
                         >
-
-                            ${c.status === 'busy'
-                                ? 'Currently busy'
-                                : 'Get a Ticket'}
-
+                            ${c.status === 'busy' ? 'Currently busy' : 'Get a Ticket'}
                         </button>
 
                     </article>
@@ -340,23 +199,24 @@
 
                 : '<div class="empty">No matching centres found.</div>';
 
-
             document.getElementById('totalCount').textContent =
                 CENTRES.length;
 
             document.getElementById('availableCount').textContent =
                 CENTRES.filter(c => c.status === 'available').length;
 
+            document.querySelectorAll('[data-centre]').forEach(button => {
 
-            document.querySelectorAll('[data-centre]').forEach(b => {
+                button.addEventListener('click', () => {
 
-                b.addEventListener('click', () => {
-
-                    const c = CENTRES.find(
-                        x => x.id === Number(b.dataset.centre)
+                    const centre = CENTRES.find(
+                        c => c.id === Number(button.dataset.centre)
                     );
 
-                    window.location.href = "{% url 'get_ticket' %}?centre=" + c.id;
+                    if (centre) {
+                        window.location.href =
+                            "{% url 'get_ticket' %}?centre=" + centre.id;
+                    }
 
                 });
 
@@ -364,21 +224,18 @@
 
         }
 
-
-        // Search functionality
         document.getElementById('centreSearch')
             .addEventListener('input', showCentres);
 
-
-        // Filter functionality
         document.getElementById('centreFilter')
             .addEventListener('change', showCentres);
 
-
-        // Display centres when the page loads
         showCentres();
-
     </script>
+
+    {% include 'Digital_tickets/logout-form.html' %}
+
+    <script src="{% static 'Digital_tickets/js/app.js' %}"></script>
 
 </body>
 </html>

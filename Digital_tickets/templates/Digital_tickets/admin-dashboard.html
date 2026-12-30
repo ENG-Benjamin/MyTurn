@@ -37,6 +37,10 @@
                 <a href="{% url 'admin:index' %}">
                     User Management
                 </a>
+                
+                <a href="{% url 'provider_management' %}">
+                      Service Provider Management
+                </a>
 
                 <a href="{% url 'service_centres' %}">
                     Service Centres
@@ -170,6 +174,10 @@
                         <a href="{% url 'admin:index' %}"
                            class="btn">
                             Manage Users
+                        </a>
+
+                        <a href="{% url 'provider_management' %}" class="btn">
+                            Manage Service Providers
                         </a>
 
                         <a href="{% url 'service_centres' %}"

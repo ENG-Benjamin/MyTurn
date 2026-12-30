@@ -1,0 +1,464 @@
+ 
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Provider Management | MyTurn</title>
+
+    <link rel="stylesheet" href="{% static 'Digital_tickets/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'Digital_tickets/css/page.css' %}">
+
+    <style>
+        .management-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .management-form p {
+            margin-bottom: 14px;
+        }
+
+        .management-form label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .management-form input,
+        .management-form select,
+        .management-form textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d8dce3;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .management-form input[type="checkbox"] {
+            width: auto;
+        }
+
+        .management-form ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .management-form li {
+            margin: 7px 0;
+        }
+
+        .form-errors {
+            color: #b42318;
+            margin-bottom: 12px;
+        }
+
+        .success-message {
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 7px;
+            background: #e8f7ed;
+            color: #176b36;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .provider-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .provider-table th,
+        .provider-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .provider-table th {
+            font-weight: 600;
+        }
+
+        .status-active {
+            color: #16803c;
+            font-weight: 600;
+        }
+
+        .status-inactive {
+            color: #b42318;
+            font-weight: 600;
+        }
+
+        @media (max-width: 850px) {
+            .management-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <a class="logo" href="{% url 'home' %}">
+            MY<span>TURN</span>
+        </a>
+
+        <nav class="side-nav">
+
+            <a href="{% url 'admin_dashboard' %}">
+                Dashboard
+            </a>
+
+            <a class="active" href="{% url 'provider_management' %}">
+                Service Providers
+            </a>
+
+            <a href="{% url 'admin:index' %}">
+                User Management
+            </a>
+
+            <a href="{% url 'service_centres' %}">
+                Service Centres
+            </a>
+
+            <a href="{% url 'admin_reports' %}">
+                Reports and Activity
+            </a>
+
+            <a href="{% url 'notifications' %}">
+                Notifications
+            </a>
+
+        </nav>
+
+        <div class="side-bottom">
+
+            <a href="{% url 'admin:index' %}">
+                Django Administration
+            </a>
+
+            <a href="{% url 'logout' %}" data-logout>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="app-header">
+
+            <h2>Service Provider Management</h2>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-text">
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+                    <br>
+                    <small>Administrator</small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="page">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Service Providers</h1>
+                    <p>
+                        Create provider accounts and assign them to service centres.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="success-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="management-grid">
+
+                <!-- Create Provider -->
+                <div class="panel">
+
+                    <h3>Create Provider Account</h3>
+
+                    <p class="muted">
+                        Register a new MyTurn service provider.
+                    </p>
+
+                    <form method="POST" class="management-form">
+
+                        {% csrf_token %}
+
+                        {% if provider_form.non_field_errors %}
+                            <div class="form-errors">
+                                {{ provider_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        {% for field in provider_form %}
+
+                            <p>
+
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small>{{ field.help_text|safe }}</small>
+                                {% endif %}
+
+                                {% if field.errors %}
+                                    <span class="form-errors">
+                                        {{ field.errors }}
+                                    </span>
+                                {% endif %}
+
+                            </p>
+
+                        {% endfor %}
+
+                        <button type="submit" name="create_provider" class="btn">
+                            Create Provider
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- Assign Provider -->
+                <div class="panel">
+
+                    <h3>Assign Provider</h3>
+
+                    <p class="muted">
+                        Choose a provider, service centre and services.
+                    </p>
+
+                    <form method="POST" class="management-form">
+
+                        {% csrf_token %}
+
+                        {% if assignment_form.non_field_errors %}
+                            <div class="form-errors">
+                                {{ assignment_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        {% for field in assignment_form %}
+
+                            <p>
+
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small>{{ field.help_text|safe }}</small>
+                                {% endif %}
+
+                                {% if field.errors %}
+                                    <span class="form-errors">
+                                        {{ field.errors }}
+                                    </span>
+                                {% endif %}
+
+                            </p>
+
+                        {% endfor %}
+
+                        <button type="submit" name="assign_provider" class="btn">
+                            Assign Provider
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Registered Providers -->
+            <div class="panel" style="margin-top: 22px;">
+
+                <h3>Registered Service Providers</h3>
+
+                <div class="table-wrapper">
+
+                    <table class="provider-table">
+
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Phone Number</th>
+                                <th>Account Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for provider in providers %}
+
+                                <tr>
+
+                                    <td>{{ provider.username }}</td>
+
+                                    <td>
+                                        {{ provider.get_full_name|default:"Not provided" }}
+                                    </td>
+
+                                    <td>{{ provider.email }}</td>
+
+                                    <td>{{ provider.phone_number }}</td>
+
+                                    <td>
+                                        {% if provider.is_active %}
+                                            <span class="status-active">Active</span>
+                                        {% else %}
+                                            <span class="status-inactive">Inactive</span>
+                                        {% endif %}
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="5">
+                                        No service providers have been registered yet.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- Provider Assignments -->
+            <div class="panel" style="margin-top: 22px;">
+
+                <h3>Provider Assignments</h3>
+
+                <div class="table-wrapper">
+
+                    <table class="provider-table">
+
+                        <thead>
+                            <tr>
+                                <th>Provider</th>
+                                <th>Service Centre</th>
+                                <th>Assigned Services</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for assignment in assignments %}
+
+                                <tr>
+
+                                    <td>{{ assignment.provider.username }}</td>
+
+                                    <td>
+                                        {{ assignment.service_centre.name }}
+                                    </td>
+
+                                    <td>
+
+                                        {% for service in assignment.services.all %}
+
+                                            {{ service.name }}{% if not forloop.last %}, {% endif %}
+
+                                        {% empty %}
+
+                                            All active centre services
+
+                                        {% endfor %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if assignment.is_active %}
+                                            <span class="status-active">Active</span>
+                                        {% else %}
+                                            <span class="status-inactive">Inactive</span>
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="4">
+                                        No provider assignments have been created yet.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% include 'Digital_tickets/logout-form.html' %}
+
+<script src="{% static 'Digital_tickets/js/app.js' %}"></script>
+
+</body>
+</html>
